@@ -141,6 +141,12 @@ export type Medicine = {
   instructions?: string;
 };
 
+export type CreatedPrescription = {
+  id: string;
+  appointmentId: string;
+  createdAt: string;
+};
+
 export type Prescription = {
   id: string;
   appointmentId: string;
