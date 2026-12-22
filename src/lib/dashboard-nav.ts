@@ -59,6 +59,7 @@ const OPERATOR_NAV: NavGroup[] = [
       { label: "Schedule & Slots", href: "/dashboard/operator/schedule", icon: CalendarDays },
       { label: "Patients Queue", href: "/dashboard/operator/patients", icon: Stethoscope },
       { label: "Prescriptions", href: "/dashboard/operator/prescriptions", icon: FileText },
+      { label: "Support Tickets", href: "/dashboard/operator/tickets", icon: MessageSquareText },
     ],
   },
   {
