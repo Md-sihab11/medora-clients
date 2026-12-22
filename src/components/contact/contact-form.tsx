@@ -59,7 +59,7 @@ export function ContactForm() {
       <div className="mt-6 rounded-2xl border border-dashed border-border bg-muted/30 p-6">
         <h3 className="font-bold text-foreground">Sign in to contact support</h3>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">Support requests are saved against your Medora account. Sign in as a Patient or Doctor to create and track a ticket.</p>
-        <Button asChild className="mt-4"><Link href="/login">Sign in</Link></Button>
+        <Link href="/login" className="mt-4 inline-flex h-8 items-center justify-center rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground">Sign in</Link>
       </div>
     );
   }
@@ -74,7 +74,7 @@ export function ContactForm() {
         <div className="rounded-xl border border-primary/20 bg-primary/5 p-4">
           <p className="text-sm font-bold text-foreground">Your ticket was submitted.</p>
           <p className="mt-1 text-xs leading-5 text-muted-foreground">The saved request is linked to your account. You can view its current status and any reply in your support dashboard.</p>
-          <Button asChild size="sm" variant="outline" className="mt-3"><Link href={user.role === "DOCTOR" ? "/dashboard/operator/tickets" : "/dashboard/patient/tickets"}>View my tickets</Link></Button>
+          <Link href={user.role === "DOCTOR" ? "/dashboard/operator/tickets" : "/dashboard/patient/tickets"} className="mt-3 inline-flex h-7 items-center justify-center rounded-lg border border-border bg-background px-2.5 text-xs font-medium hover:bg-muted">View my tickets</Link>
         </div>
       ) : null}
 
