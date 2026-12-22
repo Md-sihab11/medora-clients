@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-const API_URL = process.env.API_URL ?? "http://localhost:5000";
+const API_URL = process.env.MEDORA_API_BASE_URL ?? process.env.API_URL ?? "http://localhost:5000";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
