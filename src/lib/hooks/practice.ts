@@ -1,6 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import type { Prescription, Slot } from "@/lib/types";
+import type { Prescription } from "@/lib/types";
+
+export type MyAvailabilitySlot = {
+  id: string;
+  clinicId: string;
+  startAt: string;
+  endAt: string;
+  status: "AVAILABLE" | "BOOKED";
+};
 
 export const practiceKeys = {
   all: ["practice"] as const,
@@ -15,7 +23,7 @@ export const practiceKeys = {
 export function useMySlots() {
   return useQuery({
     queryKey: practiceKeys.slots(),
-    queryFn: () => api.get<Slot[]>("/api/availability/me"),
+    queryFn: () => api.get<MyAvailabilitySlot[]>("/api/availability/me"),
   });
 }
 
