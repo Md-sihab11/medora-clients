@@ -72,6 +72,39 @@ export async function apiFetch<T>(
   return (envelope?.data ?? (envelope as unknown as T)) as T;
 }
 
+/**
+ * Like `apiFetch`, but keeps the pagination envelope so list screens can render
+ * "Page 2 of 7" style controls.
+ */
+export async function apiList<T>(
+  path: string,
+  options: RequestInit = {}
+): Promise<{ items: T[]; meta: PaginationMeta | undefined }> {
+  const response = await fetch(path, {
+    ...options,
+    credentials: "include",
+    headers: {
+      Accept: "application/json",
+      ...(options.body ? { "Content-Type": "application/json" } : {}),
+      ...options.headers,
+    },
+  });
+
+  let body: unknown = null;
+  try {
+    body = await response.json();
+  } catch {
+    body = null;
+  }
+
+  if (!response.ok) {
+    throw new ApiError(response.status, extractMessage(body, response.status));
+  }
+
+  const envelope = (body ?? {}) as ApiEnvelope<T[]>;
+  return { items: envelope.data ?? [], meta: envelope.meta };
+}
+
 /** Convenience wrappers so call sites stay readable. */
 export const api = {
   get: <T>(path: string) => apiFetch<T>(path),

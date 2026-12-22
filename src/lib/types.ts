@@ -92,3 +92,85 @@ export type AuthUser = {
   bio?: string | null;
   createdAt?: string;
 };
+
+export type Payment = {
+  id: string;
+  appointmentId: string;
+  amount: number;
+  currency: string;
+  method: "STRIPE";
+  status: PaymentStatus;
+  transactionRef?: string;
+  createdAt: string;
+  patientName?: string;
+  doctorName?: string;
+};
+
+export type Medicine = {
+  name: string;
+  dosage: string;
+  frequency: string;
+  duration: string;
+  instructions?: string;
+};
+
+export type Prescription = {
+  id: string;
+  appointmentId: string;
+  doctorId: string;
+  patientId: string;
+  diagnosisNotes: string;
+  medicines: Medicine[];
+  advice?: string;
+  createdAt: string;
+  doctorName?: string;
+  patientName?: string;
+};
+
+export type TicketCategory = "GENERAL" | "BILLING" | "APPOINTMENT" | "TECHNICAL" | "OTHER";
+export type TicketStatus = "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED";
+
+export type SupportTicket = {
+  id: string;
+  subject: string;
+  category: TicketCategory;
+  status: TicketStatus;
+  message: string;
+  adminReply?: string | null;
+  createdBy: string;
+  requesterName?: string;
+  requesterRole?: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+/** Admin directory entry (GET /api/admin/users). */
+export type User = {
+  id: string;
+  name: string;
+  email: string;
+  role: "PATIENT" | "DOCTOR" | "ADMIN";
+  accountStatus: "ACTIVE" | "SUSPENDED";
+  createdAt: string;
+  avatarUrl?: string | null;
+};
+
+/** Pending specialist application (GET /api/admin/doctors/pending). */
+export type DoctorApplication = {
+  id: string;
+  userId: string;
+  name?: string;
+  email?: string;
+  departmentId: string;
+  departmentName?: string;
+  clinicIds: string[];
+  qualifications: string[];
+  experienceYears: number;
+  consultationFee: number;
+  bio: string;
+  licenseNumber: string;
+  verificationStatus: VerificationStatus;
+  verificationNote?: string | null;
+  createdAt: string;
+};
+
