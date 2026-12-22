@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, apiList, ApiError } from "@/lib/api";
-import type { Appointment, Payment } from "@/lib/types";
+import { api, apiList } from "@/lib/api";
+import type { AdminPayment, Appointment, AppointmentPaymentStatus } from "@/lib/types";
 import { appointmentsKeys } from "@/lib/hooks/appointments";
 
 export const paymentsKeys = {
@@ -9,74 +9,75 @@ export const paymentsKeys = {
     [...paymentsKeys.all, "appointment", appointmentId] as const,
 };
 
-/** Payment state for a single appointment the patient owns. */
+/** Payment status and payment metadata for an appointment owned by the patient. */
 export function useAppointmentPayment(appointmentId?: string) {
   return useQuery({
     queryKey: paymentsKeys.forAppointment(appointmentId ?? "none"),
     enabled: Boolean(appointmentId),
-    queryFn: async () => {
-      try {
-        return await api.get<Payment>(
-          `/api/payments/appointment/${appointmentId}`
-        );
-      } catch (error) {
-        // NOT_INTEGRATED is reported as a normal state, not an error.
-        if (error instanceof ApiError && error.status === 404) return null;
-        throw error;
-      }
+    queryFn: () =>
+      api.get<AppointmentPaymentStatus>(
+        `/api/payments/appointment/${appointmentId}`
+      ),
+    refetchInterval: (query) => {
+      const status = query.state.data?.paymentStatus;
+      return status === "PAID" || status === "FAILED" ? false : 2500;
     },
   });
 }
 
 /**
  * Starts Stripe Checkout and returns the hosted URL to redirect to.
- * Confirmation comes from the signed webhook — never from this redirect.
+ * Confirmation comes from the signed webhook, never from this redirect.
  */
 export function useCheckout() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (appointmentId: string) =>
-      api.post<{ url?: string; checkoutUrl?: string }>("/api/payments/checkout", {
+      api.post<{ paymentId: string; checkoutUrl: string }>("/api/payments/checkout", {
         appointmentId,
       }),
     onSuccess: async (data) => {
-      await queryClient.invalidateQueries({ queryKey: ["payments"] });
-      const url = data?.url ?? data?.checkoutUrl;
-      if (url && typeof window !== "undefined") {
-        window.location.assign(url);
+      await queryClient.invalidateQueries({ queryKey: paymentsKeys.all });
+      if (data.checkoutUrl && typeof window !== "undefined") {
+        window.location.assign(data.checkoutUrl);
       }
     },
   });
 }
 
-/** Admin transaction ledger. */
+/** Admin payment ledger with the filters supported by the backend. */
 export function useAdminPayments(filters: {
   page?: number;
-  status?: string;
-  search?: string;
-}) {
+  limit?: number;
+  status?: "PENDING" | "SUCCEEDED" | "FAILED" | "ALL";
+  patientId?: string;
+  appointmentId?: string;
+  from?: string;
+  to?: string;
+} = {}) {
   const params = new URLSearchParams();
   if (filters.page) params.set("page", String(filters.page));
+  if (filters.limit) params.set("limit", String(filters.limit));
   if (filters.status && filters.status !== "ALL") params.set("status", filters.status);
-  if (filters.search) params.set("q", filters.search);
+  if (filters.patientId) params.set("patientId", filters.patientId);
+  if (filters.appointmentId) params.set("appointmentId", filters.appointmentId);
+  if (filters.from) params.set("from", filters.from);
+  if (filters.to) params.set("to", filters.to);
   const suffix = params.toString() ? `?${params.toString()}` : "";
 
   return useQuery({
     queryKey: [...paymentsKeys.all, "admin", filters],
-    queryFn: () => apiList<Payment>(`/api/admin/payments${suffix}`),
+    queryFn: () => apiList<AdminPayment>(`/api/admin/payments${suffix}`),
   });
 }
 
 /**
- * Patient payment history.
- *
- * The API has no `/api/payments/me` endpoint (backend gap — see README), so we
- * derive it: every own appointment that has moved past NOT_INTEGRATED, with its
- * payment record joined client-side.
+ * Own appointment records, including the payment state returned by the appointments API.
+ * A separate patient payment ledger is not currently exposed by the backend.
  */
 export function useMyPaymentHistory() {
-  const appointments = useQuery({
+  return useQuery({
     queryKey: [...appointmentsKeys.all, "me"],
     queryFn: async () => {
       const response = await fetch("/api/appointments/me", {
@@ -85,13 +86,14 @@ export function useMyPaymentHistory() {
       });
       const body = (await response.json().catch(() => null)) as {
         data?: Appointment[];
+        message?: string;
       } | null;
-      if (!response.ok) throw new ApiError(response.status, "Could not load payments.");
+      if (!response.ok) {
+        throw new Error(body?.message ?? "Could not load payment statuses.");
+      }
       return body?.data ?? [];
     },
   });
-
-  return appointments;
 }
 
 export function invalidatePayments(queryClient: ReturnType<typeof useQueryClient>) {

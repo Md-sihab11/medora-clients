@@ -1,218 +1,102 @@
 "use client";
 
-import {
-  BadgeCheck,
-  CalendarCheck2,
-  Star,
-  Wallet,
-} from "lucide-react";
+import { useMemo, useState } from "react";
+import { CalendarCheck2, CalendarClock, CheckCircle2, XCircle } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatCard } from "@/components/dashboard/stat-card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { StatusBadge } from "@/components/dashboard/status-badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useMyAppointments } from "@/lib/hooks/appointments";
 
-/**
- * Sample content used while the dashboard screens are being designed.
- * Phase 2 replaces these constants with the analytics API.
- */
-const LAST_7_DAYS = [
-  { day: "Wed", date: "16 Dec", appointments: 3 },
-  { day: "Thu", date: "17 Dec", appointments: 4 },
-  { day: "Fri", date: "18 Dec", appointments: 2 },
-  { day: "Sat", date: "19 Dec", appointments: 5 },
-  { day: "Sun", date: "20 Dec", appointments: 3 },
-  { day: "Mon", date: "21 Dec", appointments: 6 },
-  { day: "Tue", date: "22 Dec", appointments: 4 },
-];
-
-const MONTHLY_REVENUE = [
-  { month: "December 2026 (so far)", appointments: 62, completed: 48, revenue: 38400 },
-  { month: "November 2026", appointments: 148, completed: 131, revenue: 104800 },
-  { month: "October 2026", appointments: 152, completed: 134, revenue: 107200 },
-  { month: "September 2026", appointments: 139, completed: 121, revenue: 96800 },
-];
-
-const DEPARTMENT_BREAKDOWN = [
-  { department: "Cardiology", consultations: 41, share: 34 },
-  { department: "Neurology", consultations: 33, share: 27 },
-  { department: "Pediatrics", consultations: 21, share: 17 },
-  { department: "Dermatology", consultations: 15, share: 13 },
-  { department: "Gynecology", consultations: 11, share: 9 },
-];
+type Period = "7d" | "30d" | "90d" | "all";
+const PERIODS: Record<Period, string> = { "7d": "Last 7 days", "30d": "Last 30 days", "90d": "Last 90 days", all: "All records" };
+function compactId(value: string) {
+  return value.length > 14 ? `${value.slice(0, 8)}…${value.slice(-4)}` : value;
+}
+function formatDate(value: string) {
+  return new Date(value).toLocaleDateString("en-BD", { day: "numeric", month: "short", year: "numeric" });
+}
 
 export default function OperatorAnalyticsPage() {
-  const maxDaily = Math.max(...LAST_7_DAYS.map((entry) => entry.appointments));
+  const [period, setPeriod] = useState<Period>("30d");
+  const appointmentsQuery = useMyAppointments();
+  const allAppointments = appointmentsQuery.data ?? [];
+  const now = new Date();
+  const cutoff = new Date(now);
+  if (period === "7d") cutoff.setDate(cutoff.getDate() - 7);
+  if (period === "30d") cutoff.setDate(cutoff.getDate() - 30);
+  if (period === "90d") cutoff.setDate(cutoff.getDate() - 90);
+
+  const appointments = useMemo(() => {
+    if (period === "all") return allAppointments;
+    return allAppointments.filter((item) => new Date(item.createdAt) >= cutoff);
+  }, [allAppointments, period, cutoff.toISOString()]);
+
+  const booked = appointments.filter((item) => item.status === "BOOKED").length;
+  const completed = appointments.filter((item) => item.status === "COMPLETED").length;
+  const cancelled = appointments.filter((item) => item.status === "CANCELLED").length;
+
+  const byDay = useMemo(() => {
+    const grouped = new Map<string, number>();
+    for (const item of appointments) {
+      const date = formatDate(item.startAt);
+      grouped.set(date, (grouped.get(date) ?? 0) + 1);
+    }
+    return [...grouped.entries()].sort((a, b) => new Date(a[0]).getTime() - new Date(b[0]).getTime()).slice(-14);
+  }, [appointments]);
 
   return (
-    <div className="space-y-8">
-      <PageHeader
-        title="Analytics"
-        description="Your performance snapshot for December 2026 — earnings, appointments, completion rate and patient ratings."
-      />
-
-      {/* Stat row */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard
-          label="Revenue this month"
-          value="৳ 38,400"
-          hint="48 completed consultations"
-          icon={Wallet}
-          trend={{ value: "12% vs same period in Nov", direction: "up" }}
-        />
-        <StatCard
-          label="Appointments"
-          value={62}
-          hint="Month to date · 14 upcoming"
-          icon={CalendarCheck2}
-          trend={{ value: "9% vs same period in Nov", direction: "up" }}
-        />
-        <StatCard
-          label="Completion rate"
-          value="92%"
-          hint="48 of 52 settled visits completed"
-          icon={BadgeCheck}
-          trend={{ value: "3 pts vs November", direction: "up" }}
-        />
-        <StatCard
-          label="Average rating"
-          value="4.8"
-          hint="From 96 patient reviews"
-          icon={Star}
-          trend={{ value: "0.2 vs November", direction: "up" }}
-        />
+    <div className="space-y-6">
+      <PageHeader title="My appointment analytics" description="These totals are calculated only from appointment records returned for your doctor account. Revenue analytics are not available through the current doctor API." />
+      <div className="flex justify-end">
+        <Select value={period} onValueChange={(value) => setPeriod(value as Period)}>
+          <SelectTrigger className="w-48"><SelectValue /></SelectTrigger>
+          <SelectContent>{Object.entries(PERIODS).map(([value, label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}</SelectContent>
+        </Select>
       </div>
 
-      {/* CSS bar chart */}
-      <section className="rounded-2xl border border-border bg-card p-6 shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-base font-extrabold text-foreground">
-              Appointments per day
-            </h2>
-            <p className="text-xs text-muted-foreground">
-              Last 7 days · {LAST_7_DAYS.reduce((sum, entry) => sum + entry.appointments, 0)}{" "}
-              total consultations
-            </p>
+      {appointmentsQuery.isLoading ? <p className="rounded-xl border border-border p-8 text-center text-sm text-muted-foreground">Loading your appointment records…</p>
+      : appointmentsQuery.isError ? <p className="rounded-xl border border-destructive/30 p-8 text-center text-sm text-destructive">{appointmentsQuery.error.message}</p>
+      : (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <StatCard label="Appointments" value={appointments.length} hint={PERIODS[period]} icon={CalendarCheck2} />
+            <StatCard label="Booked" value={booked} hint="Currently booked" icon={CalendarClock} />
+            <StatCard label="Completed" value={completed} hint="Marked completed" icon={CheckCircle2} />
+            <StatCard label="Cancelled" value={cancelled} hint="Cancelled appointments" icon={XCircle} />
           </div>
-          <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            Peak: {maxDaily} on Mon
-          </span>
-        </div>
 
-        <div className="mt-8 flex items-end gap-2 sm:gap-4">
-          {LAST_7_DAYS.map((entry) => (
-            <div
-              key={entry.date}
-              className="flex h-56 flex-1 flex-col items-center justify-between gap-2"
-            >
-              <span className="text-xs font-extrabold text-foreground">
-                {entry.appointments}
-              </span>
-              <div className="flex w-full flex-1 items-end justify-center">
-                <div
-                  className="w-full max-w-12 rounded-t-lg bg-primary/70 transition-all hover:bg-primary"
-                  style={{
-                    height: `${Math.max(10, Math.round((entry.appointments / maxDaily) * 160))}px`,
-                  }}
-                  title={`${entry.date}: ${entry.appointments} appointments`}
-                />
+          <section className="rounded-2xl border border-border bg-card p-5">
+            <h2 className="font-bold text-foreground">Appointments by date</h2>
+            <p className="mt-1 text-xs text-muted-foreground">Grouped using the actual appointment start dates returned by the API.</p>
+            {byDay.length === 0 ? <p className="mt-6 text-sm text-muted-foreground">No appointment data in this period.</p> : (
+              <div className="mt-5 space-y-3">
+                {byDay.map(([date, count]) => {
+                  const maximum = Math.max(1, ...byDay.map((entry) => entry[1]));
+                  return <div key={date} className="grid grid-cols-[115px_1fr_36px] items-center gap-3 text-xs">
+                    <span className="text-muted-foreground">{date}</span>
+                    <span className="h-2 overflow-hidden rounded-full bg-muted"><span className="block h-full rounded-full bg-primary" style={{ width: `${(count / maximum) * 100}%` }} /></span>
+                    <span className="text-right font-bold tabular-nums">{count}</span>
+                  </div>;
+                })}
               </div>
-              <span className="text-center text-[11px] font-bold text-muted-foreground">
-                {entry.day}
-                <span className="block font-normal">{entry.date.slice(0, 2)}</span>
-              </span>
-            </div>
-          ))}
-        </div>
-      </section>
+            )}
+          </section>
 
-      <div className="grid gap-6 xl:grid-cols-[1.5fr_1fr]">
-        {/* Revenue by month */}
-        <section className="rounded-2xl border border-border bg-card shadow-sm">
-          <div className="border-b border-border px-5 py-4">
-            <h2 className="text-base font-extrabold text-foreground">
-              Revenue by month
-            </h2>
-            <p className="text-xs text-muted-foreground">
-              Settled consultation fees · ৳ Bangladeshi Taka
-            </p>
-          </div>
-
-          <Table>
-            <TableHeader className="bg-muted/40">
-              <TableRow className="hover:bg-transparent">
-                <TableHead className="pl-5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                  Month
-                </TableHead>
-                <TableHead className="text-right text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                  Appointments
-                </TableHead>
-                <TableHead className="text-right text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                  Completed
-                </TableHead>
-                <TableHead className="pr-5 text-right text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                  Revenue
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {MONTHLY_REVENUE.map((row) => (
-                <TableRow key={row.month}>
-                  <TableCell className="pl-5 text-sm font-bold text-foreground">
-                    {row.month}
-                  </TableCell>
-                  <TableCell className="text-right text-sm text-muted-foreground">
-                    {row.appointments}
-                  </TableCell>
-                  <TableCell className="text-right text-sm text-muted-foreground">
-                    {row.completed}
-                  </TableCell>
-                  <TableCell className="pr-5 text-right text-sm font-extrabold text-foreground">
-                    ৳ {row.revenue.toLocaleString()}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </section>
-
-        {/* Department breakdown */}
-        <section className="rounded-2xl border border-border bg-card p-6 shadow-sm">
-          <h2 className="text-base font-extrabold text-foreground">
-            Department breakdown
-          </h2>
-          <p className="text-xs text-muted-foreground">
-            Share of consultations across Medora departments this month
-          </p>
-
-          <ul className="mt-5 space-y-4">
-            {DEPARTMENT_BREAKDOWN.map((entry) => (
-              <li key={entry.department}>
-                <div className="flex items-center justify-between gap-3 text-sm">
-                  <span className="font-bold text-foreground">
-                    {entry.department}
-                  </span>
-                  <span className="text-xs font-semibold text-muted-foreground">
-                    {entry.consultations} consults · {entry.share}%
-                  </span>
-                </div>
-                <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted">
-                  <div
-                    className="h-full rounded-full bg-primary/70"
-                    style={{ width: `${entry.share}%` }}
-                  />
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
+          <section className="overflow-hidden rounded-2xl border border-border bg-card">
+            <div className="border-b border-border px-5 py-4"><h2 className="font-bold">Appointments in selected period</h2></div>
+            {appointments.length === 0 ? <p className="p-8 text-center text-sm text-muted-foreground">No appointments in this period.</p> : (
+              <div className="divide-y divide-border">
+                {[...appointments].sort((a, b) => b.startAt.localeCompare(a.startAt)).slice(0, 20).map((item) => <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
+                  <div><p className="text-sm font-semibold">{item.patient?.name ?? "Patient name unavailable"}</p><p className="mt-1 text-xs text-muted-foreground">{compactId(item.id)} · {formatDate(item.startAt)}</p></div>
+                  <div className="flex gap-2"><StatusBadge status={item.paymentStatus} /><StatusBadge status={item.status} /></div>
+                </div>)}
+              </div>
+            )}
+          </section>
+        </>
+      )}
+      <p className="text-xs text-muted-foreground">The backend analytics endpoint is Admin-only. This doctor view uses only your own appointment records and does not show invented revenue, platform metrics or review rankings.</p>
     </div>
   );
 }

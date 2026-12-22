@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import {
   ArrowRight,
   Baby,
@@ -29,30 +30,16 @@ function resolveIcon(department: Department): { icon: LucideIcon; tint: string }
   return found ?? { icon: Stethoscope, tint: "bg-primary/10 text-primary" };
 }
 
-function fallbackDepartments(): Department[] {
-  return [
-    { id: "cardiology", name: "Cardiology", slug: "cardiology", description: "Heart and vascular care", isActive: true },
-    { id: "neurology", name: "Neurology", slug: "neurology", description: "Brain and nervous system", isActive: true },
-    { id: "pediatrics", name: "Pediatrics", slug: "pediatrics", description: "Infant and child health", isActive: true },
-    { id: "dermatology", name: "Dermatology", slug: "dermatology", description: "Skin, hair and nail care", isActive: true },
-    { id: "orthopedics", name: "Orthopedics", slug: "orthopedics", description: "Bones, joints and mobility", isActive: true },
-    { id: "general-medicine", name: "General Medicine", slug: "general-medicine", description: "Everyday health concerns", isActive: true },
-  ];
-}
-
 async function DepartmentGrid() {
   const result = await serverGet<Department[]>("/api/departments");
   const departments = (result.data ?? []).filter((d) => d.isActive);
 
-  // Show a sensible set even before the seed data lands.
-  const visible = departments.length > 0 ? departments.slice(0, 8) : fallbackDepartments();
+  const visible = departments.slice(0, 8);
 
   const counts = await Promise.all(
-    departments.length > 0
-      ? visible.map((department) =>
-          serverGet<unknown[]>(`/api/doctors?departmentId=${department.id}&limit=1`)
-        )
-      : []
+    visible.map((department) =>
+      serverGet<unknown[]>(`/api/doctors?departmentId=${department.id}&limit=1`)
+    )
   );
 
   return (
@@ -61,9 +48,18 @@ async function DepartmentGrid() {
         <SectionHeading
           eyebrow="Browse by department"
           title="Find the right specialty, faster"
-          description="Six core specialties covering routine check-ups, chronic conditions and urgent referrals."
+          description="Explore the departments currently published by Medora."
         />
 
+        {result.error ? (
+          <p className="mt-10 rounded-2xl border border-destructive/30 bg-card p-8 text-center text-sm text-destructive">
+            Departments could not be loaded from the Medora API.
+          </p>
+        ) : visible.length === 0 ? (
+          <p className="mt-10 rounded-2xl border border-dashed border-border bg-card p-8 text-center text-sm text-muted-foreground">
+            The backend has no active departments published yet.
+          </p>
+        ) : (
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((department, index) => {
             const { icon: Icon, tint } = resolveIcon(department);
@@ -75,8 +71,21 @@ async function DepartmentGrid() {
                 href={`/doctors?departmentId=${department.id}`}
                 className="group flex items-center gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5"
               >
-                <span className={`flex size-14 shrink-0 items-center justify-center rounded-2xl ${tint}`}>
-                  <Icon className="size-7" strokeWidth={1.9} />
+                <span className="relative size-14 shrink-0 overflow-hidden rounded-2xl bg-muted">
+                  {department.imageUrl ? (
+                    <Image
+                      src={department.imageUrl}
+                      alt={department.name}
+                      fill
+                      unoptimized
+                      sizes="56px"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <span className={`flex size-full items-center justify-center ${tint}`}>
+                      <Icon className="size-7" strokeWidth={1.9} />
+                    </span>
+                  )}
                 </span>
 
                 <div className="min-w-0 flex-1">
@@ -87,9 +96,11 @@ async function DepartmentGrid() {
                     <ArrowRight className="size-4 shrink-0 text-muted-foreground transition group-hover:translate-x-1 group-hover:text-primary" />
                   </div>
 
-                  <p className="mt-1 line-clamp-1 text-sm text-muted-foreground">
-                    {department.description || "Specialist consultations"}
-                  </p>
+                  {department.description ? (
+                    <p className="mt-1 line-clamp-1 text-sm text-muted-foreground">
+                      {department.description}
+                    </p>
+                  ) : null}
 
                   {typeof count === "number" ? (
                     <p className="mt-1.5 text-xs font-bold text-primary">
@@ -101,6 +112,7 @@ async function DepartmentGrid() {
             );
           })}
         </div>
+        )}
       </div>
     </section>
   );

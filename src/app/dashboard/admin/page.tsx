@@ -1,412 +1,95 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { toast } from "sonner";
-import {
-  Activity,
-  ArrowRight,
-  BadgeCheck,
-  Building2,
-  CalendarDays,
-  FileCheck2,
-  IndianRupee,
-  LineChart,
-  MessageSquareText,
-  ShieldCheck,
-  Stethoscope,
-  UserRound,
-  Users,
-  Wallet,
-  XCircle,
-} from "lucide-react";
+import { Activity, ArrowRight, CalendarDays, ShieldCheck, Users, Wallet } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatCard } from "@/components/dashboard/stat-card";
-import { ConfirmDialog } from "@/components/dashboard/confirm-dialog";
+import { StatusBadge } from "@/components/dashboard/status-badge";
 import { Button } from "@/components/ui/button";
+import { useAdminAppointments, useAdminUsers, useOperatorAnalytics, usePendingDoctors } from "@/lib/hooks/admin";
+import { useDoctors } from "@/lib/hooks/doctors";
+import { useDepartments } from "@/lib/hooks/admin";
 
-/**
- * Sample content used while the dashboard screens are being designed.
- * Phase 2 replaces these constants with live React Query hooks.
- */
-const PENDING_VERIFICATIONS = [
-  {
-    id: "DOC-2087",
-    name: "Dr. Ashraful Alam",
-    degree: "MBBS, FCPS (Medicine)",
-    license: "BMDC-A-45219",
-    department: "Internal Medicine",
-    submittedAt: "2026-12-18",
-    fee: 900,
-  },
-  {
-    id: "DOC-2085",
-    name: "Dr. Nusrat Jahan",
-    degree: "MBBS, DDV (Dermatology)",
-    license: "BMDC-D-31877",
-    department: "Dermatology",
-    submittedAt: "2026-12-17",
-    fee: 750,
-  },
-  {
-    id: "DOC-2083",
-    name: "Dr. Imran Hossain",
-    degree: "MBBS, MS (Orthopedic Surgery)",
-    license: "BMDC-O-27405",
-    department: "Orthopedics",
-    submittedAt: "2026-12-16",
-    fee: 1100,
-  },
-];
-
-const ACTIVITY_FEED = [
-  {
-    id: "EV-1",
-    icon: FileCheck2,
-    title: "Dr. Farhana Rahman's licence was verified",
-    description: "BMDC-C-19843 approved by Admin Rashed",
-    time: "12 minutes ago",
-  },
-  {
-    id: "EV-2",
-    icon: CalendarDays,
-    title: "New appointment booked",
-    description: "APT-1042 · Nusrat Islam with Dr. Farhana Rahman",
-    time: "38 minutes ago",
-  },
-  {
-    id: "EV-3",
-    icon: Wallet,
-    title: "Payment captured via Stripe",
-    description: "৳ 800 for appointment APT-1041",
-    time: "1 hour ago",
-  },
-  {
-    id: "EV-4",
-    icon: UserRound,
-    title: "New patient registration",
-    description: "sabbir.rahman@gmail.com joined from Chattogram",
-    time: "3 hours ago",
-  },
-  {
-    id: "EV-5",
-    icon: MessageSquareText,
-    title: "Support ticket escalated",
-    description: "TKT-331 — “Refund not received for cancelled visit”",
-    time: "5 hours ago",
-  },
-];
-
-const QUICK_LINKS = [
-  {
-    href: "/dashboard/admin/doctors",
-    icon: ShieldCheck,
-    title: "Doctor verification",
-    description: "Review licences, degrees and BMDC numbers.",
-  },
-  {
-    href: "/dashboard/admin/users",
-    icon: Users,
-    title: "User management",
-    description: "Search accounts, suspend or reactivate users.",
-  },
-  {
-    href: "/dashboard/admin/appointments",
-    icon: CalendarDays,
-    title: "Platform appointments",
-    description: "Every booking across all departments.",
-  },
-  {
-    href: "/dashboard/admin/departments",
-    icon: Activity,
-    title: "Departments",
-    description: "Maintain the speciality catalogue.",
-  },
-  {
-    href: "/dashboard/admin/clinics",
-    icon: Building2,
-    title: "Clinics",
-    description: "Partner clinics, cities and contact details.",
-  },
-  {
-    href: "/dashboard/admin/transactions",
-    icon: Wallet,
-    title: "Transactions",
-    description: "Captured, pending and failed payments.",
-  },
-  {
-    href: "/dashboard/admin/support",
-    icon: MessageSquareText,
-    title: "Support inbox",
-    description: "Patient and doctor tickets awaiting reply.",
-  },
-  {
-    href: "/dashboard/admin/analytics",
-    icon: LineChart,
-    title: "Analytics",
-    description: "Revenue, volume and department insights.",
-  },
-];
-
+function compactId(value: string) {
+  return value.length > 14 ? `${value.slice(0, 8)}…${value.slice(-4)}` : value;
+}
 function formatDate(value: string) {
-  return new Date(value).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  return new Date(value).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 
-type PendingVerification = (typeof PENDING_VERIFICATIONS)[number];
+const QUICK_LINKS = [
+  { href: "/dashboard/admin/doctors", title: "Doctor verification", description: "Review pending doctor applications." },
+  { href: "/dashboard/admin/users", title: "User management", description: "Manage real patient, doctor and admin accounts." },
+  { href: "/dashboard/admin/appointments", title: "Appointments", description: "View bookings returned by the API." },
+  { href: "/dashboard/admin/transactions", title: "Transactions", description: "Inspect real payment records." },
+];
 
 export default function AdminOverviewPage() {
-  const [pending, setPending] = useState<PendingVerification[]>(
-    PENDING_VERIFICATIONS
-  );
-  const [confirm, setConfirm] = useState<{
-    doctor: PendingVerification;
-    action: "approve" | "reject";
-  } | null>(null);
+  const analytics = useOperatorAnalytics({ period: "30d" });
+  const pending = usePendingDoctors();
+  const appointments = useAdminAppointments({ page: 1, limit: 8 });
+  const users = useAdminUsers({ page: 1, limit: 100 });
+  const doctors = useDoctors({ limit: 50 });
+  const departments = useDepartments();
 
-  function handleConfirm() {
-    if (!confirm) return;
-
-    if (confirm.action === "approve") {
-      toast.success(`${confirm.doctor.name} approved`, {
-        description: `${confirm.doctor.license} is now a verified specialist.`,
-      });
-    } else {
-      toast.error(`${confirm.doctor.name} rejected`, {
-        description: "The applicant has been notified by email.",
-      });
-    }
-
-    setPending((prev) => prev.filter((doc) => doc.id !== confirm.doctor.id));
-    setConfirm(null);
-  }
+  const userName = new Map((users.data?.items ?? []).map((item) => [item.id, item.name]));
+  const doctorById = new Map((doctors.data?.items ?? []).map((item) => [item.id, item]));
+  const departmentName = new Map((departments.data ?? []).map((item) => [item.id, item.name]));
 
   return (
-    <div className="space-y-8">
-      <PageHeader
-        title="Admin overview"
-        description="Platform health, verification queue and everything that needs your attention today."
-        actions={
-          <Link
-            href="/dashboard/admin/analytics"
-            className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground transition hover:bg-primary/90"
-          >
-            <LineChart className="size-4" />
-            View analytics
-          </Link>
-        }
-      />
-
-      {/* Stat row */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard
-          label="Total users"
-          value="1,284"
-          hint="1,102 patients · 86 doctors · 96 admins"
-          icon={Users}
-          trend={{ value: "8.2% this month", direction: "up" }}
-        />
-        <StatCard
-          label="Verified specialists"
-          value="96"
-          hint={`${pending.length} applications awaiting review`}
-          icon={BadgeCheck}
-          trend={{ value: "4 new this week", direction: "up" }}
-        />
-        <StatCard
-          label="Appointments this month"
-          value="412"
-          hint="348 completed · 41 cancelled"
-          icon={CalendarDays}
-          trend={{ value: "12% vs last month", direction: "up" }}
-        />
-        <StatCard
-          label="Revenue this month"
-          value="৳ 3,86,400"
-          hint="Net of ৳ 26,500 refunds"
-          icon={IndianRupee}
-          trend={{ value: "9.4% vs last month", direction: "up" }}
-        />
-      </div>
-
-      <div className="grid gap-6 xl:grid-cols-[1.6fr_1fr]">
-        {/* Pending verifications */}
-        <section className="flex h-full flex-col rounded-2xl border border-border bg-card shadow-sm">
-          <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
-            <div>
-              <h2 className="text-base font-extrabold text-foreground">
-                Pending doctor verifications
-              </h2>
-              <p className="text-xs text-muted-foreground">
-                Licence and degree checks before a specialist goes live
-              </p>
-            </div>
-            <Link
-              href="/dashboard/admin/doctors"
-              className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
-            >
-              Open queue
-              <ArrowRight className="size-3.5" />
-            </Link>
-          </div>
-
-          <div className="flex-1 divide-y divide-border">
-            {pending.length === 0 ? (
-              <div className="flex flex-col items-center px-6 py-12 text-center">
-                <span className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                  <ShieldCheck className="size-6" />
-                </span>
-                <h3 className="mt-4 text-sm font-bold text-foreground">
-                  Queue is clear
-                </h3>
-                <p className="mt-1.5 max-w-sm text-xs leading-5 text-muted-foreground">
-                  Every submitted application has been reviewed. New
-                  verification requests will appear here.
-                </p>
-              </div>
-            ) : (
-              pending.map((doctor) => (
-                <article
-                  key={doctor.id}
-                  className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
-                >
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="truncate text-sm font-bold text-foreground">
-                        {doctor.name}
-                      </h3>
-                      <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-bold text-primary">
-                        {doctor.department}
-                      </span>
-                    </div>
-                    <p className="mt-1 text-xs font-semibold text-muted-foreground">
-                      {doctor.degree}
-                    </p>
-                    <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                      <span className="inline-flex items-center gap-1 font-mono">
-                        {doctor.license}
-                      </span>
-                      <span>Submitted {formatDate(doctor.submittedAt)}</span>
-                    </p>
-                  </div>
-
-                  <div className="flex shrink-0 items-center gap-2">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() =>
-                        setConfirm({ doctor, action: "approve" })
-                      }
-                    >
-                      <BadgeCheck />
-                      Approve
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="destructive"
-                      size="sm"
-                      onClick={() => setConfirm({ doctor, action: "reject" })}
-                    >
-                      <XCircle />
-                      Reject
-                    </Button>
-                  </div>
-                </article>
-              ))
-            )}
-          </div>
-        </section>
-
-        {/* Right rail */}
-        <div className="space-y-6">
-          <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-            <h2 className="text-sm font-extrabold uppercase tracking-wider text-muted-foreground">
-              Recent activity
-            </h2>
-            <ol className="mt-4 space-y-4">
-              {ACTIVITY_FEED.map((event) => {
-                const Icon = event.icon;
-
-                return (
-                  <li key={event.id} className="flex items-start gap-3">
-                    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                      <Icon className="size-4" />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block text-sm font-bold leading-5 text-foreground">
-                        {event.title}
-                      </span>
-                      <span className="mt-0.5 block text-xs leading-5 text-muted-foreground">
-                        {event.description}
-                      </span>
-                      <span className="mt-1 block text-[11px] font-semibold text-primary">
-                        {event.time}
-                      </span>
-                    </span>
-                  </li>
-                );
-              })}
-            </ol>
-          </section>
-
-          <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-            <h2 className="text-sm font-extrabold uppercase tracking-wider text-muted-foreground">
-              Quick links
-            </h2>
-            <ul className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-1">
-              {QUICK_LINKS.map((link) => {
-                const Icon = link.icon;
-
-                return (
-                  <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      className="group flex items-start gap-3 rounded-xl border border-transparent p-2.5 transition hover:border-border hover:bg-muted"
-                    >
-                      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                        <Icon className="size-4" />
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block text-sm font-bold text-foreground">
-                          {link.title}
-                        </span>
-                        <span className="mt-0.5 block text-xs leading-5 text-muted-foreground">
-                          {link.description}
-                        </span>
-                      </span>
-                      <ArrowRight className="ml-auto mt-1.5 size-4 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-primary" />
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
+    <div className="space-y-6">
+      <PageHeader title="Admin overview" description="Live platform summary from Medora backend APIs. No demo metrics or fabricated activity records are shown." />
+      {analytics.isLoading ? <p className="rounded-xl border border-border p-6 text-sm text-muted-foreground">Loading platform metrics…</p>
+      : analytics.isError ? <p className="rounded-xl border border-destructive/30 p-6 text-sm text-destructive">{analytics.error.message}</p>
+      : analytics.data ? (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <StatCard label="Appointments (30 days)" value={analytics.data.overview.totalAppointments.toLocaleString()} icon={CalendarDays} />
+          <StatCard label="Patients" value={analytics.data.overview.totalPatients.toLocaleString()} icon={Users} />
+          <StatCard label="Approved doctors" value={analytics.data.overview.approvedDoctors.toLocaleString()} icon={ShieldCheck} />
+          <StatCard label="Gross paid (30 days)" value={new Intl.NumberFormat("en-BD", { style: "currency", currency: "BDT", maximumFractionDigits: 0 }).format(analytics.data.revenue.total)} icon={Wallet} />
         </div>
-      </div>
+      ) : null}
 
-      <ConfirmDialog
-        open={confirm !== null}
-        onOpenChange={(open) => {
-          if (!open) setConfirm(null);
-        }}
-        title={
-          confirm?.action === "approve"
-            ? `Approve ${confirm.doctor.name}?`
-            : `Reject ${confirm?.doctor.name ?? ""}'s application?`
-        }
-        description={
-          confirm?.action === "approve"
-            ? `${confirm.doctor.name} will become a verified specialist (${confirm.doctor.license}) and can start accepting appointments.`
-            : "The applicant will be notified with your decision. They can re-apply with corrected documents."
-        }
-        confirmLabel={confirm?.action === "approve" ? "Approve" : "Reject"}
-        destructive={confirm?.action === "reject"}
-        onConfirm={handleConfirm}
-      />
+      <section className="rounded-2xl border border-border bg-card p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div><h2 className="font-bold">Pending doctor applications</h2><p className="mt-1 text-xs text-muted-foreground">Loaded from GET /api/admin/doctors/pending.</p></div>
+          <Button asChild variant="outline" size="sm"><Link href="/dashboard/admin/doctors">Review applications <ArrowRight /></Link></Button>
+        </div>
+        {pending.isLoading ? <p className="py-6 text-sm text-muted-foreground">Loading applications…</p>
+        : pending.isError ? <p className="py-6 text-sm text-destructive">{pending.error.message}</p>
+        : (pending.data ?? []).length === 0 ? <p className="py-6 text-sm text-muted-foreground">No pending doctor applications.</p>
+        : <div className="mt-4 divide-y divide-border">
+          {(pending.data ?? []).slice(0, 5).map((application) => <div key={application.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+            <div><p className="text-sm font-semibold">{application.name ?? "Name unavailable"}</p><p className="text-xs text-muted-foreground">{departmentName.get(application.departmentId) ?? "Department unavailable"} · {application.licenseNumber}</p></div>
+            <StatusBadge status={application.verificationStatus} />
+          </div>)}
+        </div>}
+      </section>
+
+      <section className="rounded-2xl border border-border bg-card p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div><h2 className="font-bold">Recent appointments</h2><p className="mt-1 text-xs text-muted-foreground">Latest records returned by the admin API.</p></div>
+          <Button asChild variant="outline" size="sm"><Link href="/dashboard/admin/appointments">View all <ArrowRight /></Link></Button>
+        </div>
+        {appointments.isLoading ? <p className="py-6 text-sm text-muted-foreground">Loading appointments…</p>
+        : appointments.isError ? <p className="py-6 text-sm text-destructive">{appointments.error.message}</p>
+        : (appointments.data?.items ?? []).length === 0 ? <p className="py-6 text-sm text-muted-foreground">No appointments have been returned by the backend.</p>
+        : <div className="mt-4 divide-y divide-border">
+          {(appointments.data?.items ?? []).slice(0, 8).map((appointment) => <div key={appointment.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+            <div><p className="font-mono text-xs font-bold text-primary">{compactId(appointment.id)}</p><p className="mt-1 text-sm">{userName.get(appointment.patientId) ?? compactId(appointment.patientId)} with {doctorById.get(appointment.doctorId)?.name ?? compactId(appointment.doctorId)}</p><p className="text-xs text-muted-foreground">{formatDate(appointment.startAt)}</p></div>
+            <div className="flex gap-2"><StatusBadge status={appointment.paymentStatus} /><StatusBadge status={appointment.status} /></div>
+          </div>)}
+        </div>}
+      </section>
+
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {QUICK_LINKS.map((item) => <Link key={item.href} href={item.href} className="group rounded-2xl border border-border bg-card p-5 transition hover:border-primary/30 hover:shadow-sm">
+          <div className="flex items-center justify-between gap-3"><h3 className="font-bold">{item.title}</h3><ArrowRight className="size-4 text-muted-foreground transition group-hover:translate-x-1" /></div>
+          <p className="mt-2 text-xs leading-5 text-muted-foreground">{item.description}</p>
+        </Link>)}
+      </section>
+
+      <p className="text-xs text-muted-foreground inline-flex items-center gap-2"><Activity className="size-3.5" /> The backend does not currently expose an audit-activity feed, so no simulated activity log is displayed.</p>
     </div>
   );
 }

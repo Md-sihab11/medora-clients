@@ -27,6 +27,18 @@ async function ClinicCatalogue() {
   const result = await serverGet<ClinicWithImages[]>("/api/clinics");
   const clinics = (result.data ?? []).filter((clinic) => clinic.isActive);
 
+  if (result.error) {
+    return (
+      <div className="rounded-2xl border border-destructive/30 bg-card p-8 text-center">
+        <Building2 className="mx-auto size-8 text-destructive" />
+        <h2 className="mt-3 font-bold text-foreground">Clinic records could not be loaded</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          The Medora backend could not return the clinic directory. Please refresh and try again.
+        </p>
+      </div>
+    );
+  }
+
   if (clinics.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-border bg-card p-12 text-center">
@@ -37,8 +49,8 @@ async function ClinicCatalogue() {
           No partner clinics published yet
         </h2>
         <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground">
-          Our partnerships team is onboarding private clinics and diagnostic
-          centres. Meanwhile, you can still browse specialists by department.
+          The Medora backend currently has no active clinic records. You can
+          still browse approved specialists by department.
         </p>
         <Link
           href="/departments"
@@ -89,17 +101,20 @@ async function ClinicCatalogue() {
               <h2 className="text-base font-bold text-foreground">
                 {clinic.name}
               </h2>
-              <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-primary">
-                <MapPin className="size-3.5" />
-                {clinic.city || "Location to be confirmed"}
-              </p>
+              {clinic.city ? (
+                <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-primary">
+                  <MapPin className="size-3.5" />
+                  {clinic.city}
+                </p>
+              ) : null}
             </div>
           </div>
 
-          <p className="mt-4 flex-1 text-sm leading-6 text-muted-foreground">
-            {clinic.description ||
-              "Partner facility offering in-person consultations for Medora patients."}
-          </p>
+          {clinic.description ? (
+            <p className="mt-4 flex-1 text-sm leading-6 text-muted-foreground">
+              {clinic.description}
+            </p>
+          ) : <div className="flex-1" />}
 
           {clinic.address ? (
             <p className="mt-3 text-xs leading-5 text-muted-foreground">
@@ -117,8 +132,8 @@ async function ClinicCatalogue() {
                 {clinic.phone}
               </a>
             ) : (
-              <span className="text-xs font-semibold text-muted-foreground">
-                Call to reserve
+              <span className="text-xs text-muted-foreground">
+                Phone not provided
               </span>
             )}
 
@@ -161,8 +176,8 @@ export default function ClinicsPage() {
             Clinics & diagnostic centres
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-8 text-muted-foreground">
-            Every clinic below hosts verified Medora specialists. Filter the
-            specialist catalogue by a clinic to see who is practising there.
+            Browse active clinics currently published in Medora. Open a clinic
+            to filter the live specialist directory by its location.
           </p>
         </div>
       </section>

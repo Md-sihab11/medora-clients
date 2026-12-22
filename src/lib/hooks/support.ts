@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, apiList, ApiError } from "@/lib/api";
+import { api, apiList } from "@/lib/api";
 import type { SupportTicket } from "@/lib/types";
 
 export const supportKeys = {
@@ -9,22 +9,7 @@ export const supportKeys = {
 };
 
 async function fetchOwnTickets(): Promise<SupportTicket[]> {
-  const response = await fetch("/api/support/tickets/me", {
-    credentials: "include",
-    headers: { Accept: "application/json" },
-  });
-  const body = (await response.json().catch(() => null)) as {
-    data?: SupportTicket[];
-    message?: string;
-  } | null;
-
-  if (!response.ok) {
-    // No tickets yet is a perfectly normal state for a new account.
-    if (response.status === 404) return [];
-    throw new ApiError(response.status, body?.message ?? "Could not load tickets.");
-  }
-
-  return body?.data ?? [];
+  return api.get<SupportTicket[]>("/api/support/tickets/me");
 }
 
 export function useMyTickets() {
@@ -57,11 +42,13 @@ export function useCreateTicket() {
 
 export function useAdminTickets(filters: {
   page?: number;
+  limit?: number;
   status?: string;
   search?: string;
 }) {
   const params = new URLSearchParams();
-  if (filters.page) params.set("page", String(filters.page));
+  params.set("page", String(filters.page ?? 1));
+  params.set("limit", String(filters.limit ?? 100));
   if (filters.status && filters.status !== "ALL") params.set("status", filters.status);
   if (filters.search) params.set("q", filters.search);
   const query = params.toString();

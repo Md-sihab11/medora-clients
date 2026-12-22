@@ -27,7 +27,9 @@ export default function HomePage() {
 
       <HowItWorks />
 
-      <TrustMetrics />
+      <Suspense fallback={<div className="bg-[var(--brand-deep)] px-5 py-16 text-center text-sm text-emerald-50/70">Loading live platform metrics and patient reviews…</div>}>
+        <TrustMetrics />
+      </Suspense>
 
       <CtaBand />
     </>

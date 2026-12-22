@@ -2,21 +2,26 @@ import { useMutation } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 
 export type TriageResult = {
-  urgency?: "LOW" | "MODERATE" | "HIGH" | "EMERGENCY";
-  departmentNames?: string[];
-  guidance?: string;
-  disclaimer?: string;
+  suggestedDepartments: string[];
+  urgency: "EMERGENCY" | "ROUTINE_REVIEW";
+  guidance: string;
+  source: "GEMINI_AI" | "RULE_BASED_FALLBACK";
 };
 
 export type DoctorMatch = {
-  id?: string;
+  id: string;
+  userId: string;
   name?: string;
   department?: string;
-  consultationFee?: number;
-  experienceYears?: number;
-  city?: string;
+  qualifications: string[];
+  experienceYears: number;
+  consultationFee: number;
+  rating: number;
+  reviewCount: number;
+  clinics: { id: string; name: string; city: string; address: string }[];
+  nextAvailableSlot: { id: string; startAt: string; endAt: string; clinicId: string } | null;
+  matchScore: number;
 };
-
 /**
  * POST /api/ai/triage — symptom-based department + urgency navigation.
  * The response never contains a diagnosis; the UI must show the disclaimer.

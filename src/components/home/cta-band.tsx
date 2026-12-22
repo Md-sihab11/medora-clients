@@ -17,12 +17,12 @@ export function CtaBand() {
         <div className="relative flex flex-col items-start gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-xl">
             <h2 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-              Your next appointment is two minutes away
+              Find a specialist and check live availability
             </h2>
             <p className="mt-3 text-sm leading-7 text-emerald-50/85 sm:text-base">
-              Browse verified specialists, pick a guaranteed slot and pay
-              securely — or ask our AI Health Assistant which department you
-              actually need.
+              Compare approved doctor profiles, view their published slots and
+              follow your appointment status. The AI assistant can also help
+              suggest a department based on the symptoms you enter.
             </p>
           </div>
 

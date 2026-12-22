@@ -1,21 +1,66 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import type { Prescription, Slot } from "@/lib/types";
+import type { Prescription } from "@/lib/types";
+
+export type CreatedAvailabilitySlot = {
+  id: string;
+  startAt: string;
+  endAt: string;
+  status: "AVAILABLE" | "BOOKED";
+};
+
+export type MyAvailabilitySlot = {
+  id: string;
+  clinicId: string;
+  startAt: string;
+  endAt: string;
+  status: "AVAILABLE" | "BOOKED";
+};
+
+export type AvailabilityMutationResult = {
+  id: string;
+  startAt: string;
+  endAt: string;
+  status: "AVAILABLE" | "BOOKED";
+};
 
 export const practiceKeys = {
   all: ["practice"] as const,
   slots: () => [...practiceKeys.all, "slots"] as const,
   prescriptions: () => [...practiceKeys.all, "prescriptions"] as const,
+  profile: () => [...practiceKeys.all, "doctor-profile"] as const,
 };
 
 /* ------------------------------------------------------------------ */
-/* Availability (doctor)                                               */
+/* Doctor profile and availability                                     */
 /* ------------------------------------------------------------------ */
+
+export type MyDoctorProfile = {
+  id: string;
+  verificationStatus: "PENDING_REVIEW" | "APPROVED" | "REJECTED";
+  avatarUrl: string | null;
+  departmentId: string;
+  clinicIds: string[];
+  qualifications: string[];
+  experienceYears: number;
+  consultationFee: number;
+  bio: string;
+  licenseNumber: string;
+  verificationNote: string | null;
+};
+
+export function useMyDoctorProfile(enabled = true) {
+  return useQuery({
+    queryKey: practiceKeys.profile(),
+    enabled,
+    queryFn: () => api.get<MyDoctorProfile>("/api/doctors/me"),
+  });
+}
 
 export function useMySlots() {
   return useQuery({
     queryKey: practiceKeys.slots(),
-    queryFn: () => api.get<Slot[]>("/api/availability/me"),
+    queryFn: () => api.get<MyAvailabilitySlot[]>("/api/availability/me"),
   });
 }
 
@@ -25,7 +70,7 @@ export function useCreateSlot() {
 
   return useMutation({
     mutationFn: (input: { clinicId: string; startAt: string; endAt: string }) =>
-      api.post<Slot>("/api/availability", input),
+      api.post<AvailabilityMutationResult>("/api/availability", input),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: practiceKeys.slots() });
     },
@@ -51,7 +96,7 @@ export function useUpdateSlot() {
       slotId,
       ...patch
     }: { slotId: string; startAt?: string; endAt?: string }) =>
-      api.patch<Slot>(`/api/availability/${slotId}`, patch),
+      api.patch<AvailabilityMutationResult>(`/api/availability/${slotId}`, patch),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: practiceKeys.slots() });
     },
@@ -87,7 +132,7 @@ export function useCreatePrescription() {
 
   return useMutation({
     mutationFn: (input: CreatePrescriptionInput) =>
-      api.post<Prescription>("/api/prescriptions", input),
+      api.post<CreatedPrescription>("/api/prescriptions", input),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: practiceKeys.prescriptions() });
       await queryClient.invalidateQueries({ queryKey: ["appointments"] });
