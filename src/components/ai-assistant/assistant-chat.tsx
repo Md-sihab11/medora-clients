@@ -71,6 +71,12 @@ const DEPARTMENT_ALIASES: { terms: string[]; matches: RegExp }[] = [
   { terms: ["eye specialist", "ophthalmologist", "eye"], matches: /ophthalm|eye/i },
   { terms: ["dentist", "dental", "tooth", "teeth"], matches: /dental|dent/i },
   { terms: ["general physician", "general medicine", "family doctor"], matches: /general|medicine/i },
+  { terms: ["psychiatrist", "psychiatry", "mental health"], matches: /psychiatr|mental/i },
+  { terms: ["urologist", "urology"], matches: /urolog/i },
+  { terms: ["ent", "ear nose throat"], matches: /\bent\b|otolaryng/i },
+  { terms: ["endocrinologist", "endocrinology", "diabetes", "thyroid"], matches: /endocrin|diabetes|thyroid/i },
+  { terms: ["gastroenterologist", "gastroenterology", "stomach", "digestion"], matches: /gastro|digest/i },
+  { terms: ["pulmonologist", "pulmonology", "lung specialist"], matches: /pulmon|respiratory/i },
 ];
 
 function normalize(value: string) {
@@ -284,7 +290,7 @@ export function AssistantChat() {
       const maxFee = findMaxFee(query);
       const wantsClinic = /\b(clinic|clinics|hospital|hospitals|diagnostic)\b/i.test(query);
       const wantsDoctor = /\b(doctor|doctors|specialist|specialists|physician|cardiologist|dermatologist|neurologist)\b/i.test(query);
-      const hasSymptom = /\b(i have|i am|i'm|suffering|symptom|pain|fever|cough|cold|rash|dizzy|dizziness|headache|vomit|nausea|bleeding|swelling|breathing|chest pain)\b/i.test(query);
+      const hasSymptom = /\b(suffering|symptom|pain|fever|cough|cold|rash|dizzy|dizziness|headache|vomit|vomiting|nausea|diarrhea|bleeding|swelling|breathing|chest pain|sore throat|shortness of breath|stomach ache|back pain)\b/i.test(query);
       const department = findDepartment(query, departments);
 
       if (hasSymptom) {
