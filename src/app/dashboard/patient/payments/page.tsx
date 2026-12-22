@@ -1,6 +1,7 @@
 "use client";
 
 import { CreditCard, Wallet } from "lucide-react";
+import { toast } from "sonner";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { StatusBadge } from "@/components/dashboard/status-badge";
@@ -37,8 +38,8 @@ export default function PatientPaymentsPage() {
       : (
         <>
           <div className="grid gap-4 sm:grid-cols-2">
-            <StatCard title="Paid appointments" value={paid.length.toString()} icon={Wallet} />
-            <StatCard title="Outstanding appointments" value={outstanding.length.toString()} icon={CreditCard} />
+            <StatCard label="Paid appointments" value={paid.length.toString()} icon={Wallet} />
+            <StatCard label="Outstanding appointments" value={outstanding.length.toString()} icon={CreditCard} />
           </div>
           <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
             {appointments.length === 0 ? <p className="p-12 text-center text-sm text-muted-foreground">No appointments or payment statuses were returned by the backend.</p> : (
@@ -56,7 +57,7 @@ export default function PatientPaymentsPage() {
                       <TableCell className="text-sm font-bold">৳ {appointment.consultationFee.toLocaleString()}</TableCell>
                       <TableCell><StatusBadge status={appointment.paymentStatus} /></TableCell>
                       <TableCell className="text-right">
-                        {canPay ? <Button size="sm" onClick={() => checkout.mutate(appointment.id, { onError: (error) => { import("sonner").then(({ toast }) => toast.error(error.message)); } })} disabled={checkout.isPending}>Pay now</Button> : <span className="text-xs text-muted-foreground">No action</span>}
+                        {canPay ? <Button size="sm" onClick={() => checkout.mutate(appointment.id, { onError: (error) => toast.error(error.message) })} disabled={checkout.isPending}>Pay now</Button> : <span className="text-xs text-muted-foreground">No action</span>}
                       </TableCell>
                     </TableRow>;
                   })}
