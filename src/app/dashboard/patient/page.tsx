@@ -23,6 +23,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useMyAppointments } from "@/lib/hooks/appointments";
 import { useDoctors } from "@/lib/hooks/doctors";
 import { useMyPrescriptions } from "@/lib/hooks/practice";
+import { useClinics } from "@/lib/hooks/admin";
 import { useAuth } from "@/lib/auth";
 import type { Appointment } from "@/lib/types";
 
@@ -42,14 +43,14 @@ const QUICK_ACTIONS = [
   {
     href: "/dashboard/patient/payments",
     icon: CreditCard,
-    title: "Download receipts",
-    description: "Every payment, invoice and refund in one place.",
+    title: "Payment status",
+    description: "Check payment status and retry checkout for eligible bookings.",
   },
   {
     href: "/dashboard/patient/tickets",
     icon: MessageCircleHeart,
     title: "Contact support",
-    description: "Open a ticket — our team replies within 24 hours.",
+    description: "Create a support request and view its latest saved reply.",
   },
 ];
 
@@ -115,7 +116,7 @@ function StatRow({
       <StatCard
         label="Prescriptions"
         value={prescriptionCount}
-        hint={prescriptionCount ? "Download any time" : "Issued after a visit"}
+        hint={prescriptionCount ? "Saved by your doctor" : "Appears after a doctor creates one"}
         icon={Pill}
       />
       <StatCard
@@ -131,9 +132,11 @@ function StatRow({
 function AppointmentList({
   appointments,
   doctorNames,
+  clinicNames,
 }: {
   appointments: Appointment[];
   doctorNames: Map<string, string>;
+  clinicNames: Map<string, string>;
 }) {
   const sorted = appointments
     .slice()
@@ -157,7 +160,7 @@ function AppointmentList({
       {sorted.slice(0, 6).map((appointment) => {
         const { date, time } = formatDateTime(appointment.startAt);
         const doctorName =
-          doctorNames.get(appointment.doctorId) ?? "Medora specialist";
+          doctorNames.get(appointment.doctorId) ?? "Doctor profile unavailable";
 
         return (
           <article
@@ -218,12 +221,16 @@ export default function PatientDashboardPage() {
   const appointments = useMyAppointments();
   const prescriptions = useMyPrescriptions();
   const doctors = useDoctors({ limit: 50 });
+  const clinics = useClinics();
 
   const list = appointments.data ?? [];
   const doctorNames = new Map(
     (doctors.data?.items ?? []).map((doctor) => [doctor.id, doctor.name])
   );
 
+  const clinicNames = new Map(
+    (clinics.data ?? []).map((clinic) => [clinic.id, clinic.name])
+  );
   const loading = appointments.isLoading;
 
   return (
@@ -291,7 +298,7 @@ export default function PatientDashboardPage() {
               ))}
             </div>
           ) : (
-            <AppointmentList appointments={list} doctorNames={doctorNames} />
+            <AppointmentList appointments={list} doctorNames={doctorNames} clinicNames={clinicNames} />
           )}
         </section>
 
