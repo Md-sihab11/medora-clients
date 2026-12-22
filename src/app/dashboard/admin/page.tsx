@@ -43,10 +43,10 @@ export default function AdminOverviewPage() {
       : analytics.isError ? <p className="rounded-xl border border-destructive/30 p-6 text-sm text-destructive">{analytics.error.message}</p>
       : analytics.data ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard title="Appointments (30 days)" value={analytics.data.overview.totalAppointments.toLocaleString()} icon={CalendarDays} />
-          <StatCard title="Patients" value={analytics.data.overview.totalPatients.toLocaleString()} icon={Users} />
-          <StatCard title="Approved doctors" value={analytics.data.overview.approvedDoctors.toLocaleString()} icon={ShieldCheck} />
-          <StatCard title="Gross paid (30 days)" value={new Intl.NumberFormat("en-BD", { style: "currency", currency: "BDT", maximumFractionDigits: 0 }).format(analytics.data.revenue.total)} icon={Wallet} />
+          <StatCard label="Appointments (30 days)" value={analytics.data.overview.totalAppointments.toLocaleString()} icon={CalendarDays} />
+          <StatCard label="Patients" value={analytics.data.overview.totalPatients.toLocaleString()} icon={Users} />
+          <StatCard label="Approved doctors" value={analytics.data.overview.approvedDoctors.toLocaleString()} icon={ShieldCheck} />
+          <StatCard label="Gross paid (30 days)" value={new Intl.NumberFormat("en-BD", { style: "currency", currency: "BDT", maximumFractionDigits: 0 }).format(analytics.data.revenue.total)} icon={Wallet} />
         </div>
       ) : null}
 
