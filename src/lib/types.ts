@@ -27,6 +27,7 @@ export type Department = {
   slug: string;
   description: string;
   isActive: boolean;
+  imageUrl?: string | null;
 };
 
 export type Clinic = {
@@ -37,6 +38,8 @@ export type Clinic = {
   city: string;
   phone: string;
   isActive: boolean;
+  logoUrl?: string | null;
+  coverImageUrl?: string | null;
 };
 
 export type ReviewRating = { average: number; count: number };
@@ -46,6 +49,11 @@ export type Review = {
   rating: number;
   comment: string;
   createdAt: string;
+  reviewer?: {
+    id: string;
+    name: string;
+    avatarUrl: string | null;
+  } | null;
 };
 
 export type DoctorReviews = {
@@ -55,11 +63,12 @@ export type DoctorReviews = {
 
 export type Slot = {
   id: string;
-  doctorId?: string;
+  doctorId: string;
   clinicId: string;
   startAt: string;
   endAt: string;
-  status: "AVAILABLE" | "BOOKED";
+  /** Public availability search returns available slots only. */
+  status?: "AVAILABLE" | "BOOKED";
 };
 
 export type AppointmentStatus = "BOOKED" | "COMPLETED" | "CANCELLED";
@@ -78,6 +87,11 @@ export type Appointment = {
   status: AppointmentStatus;
   paymentStatus: PaymentStatus;
   createdAt: string;
+  patient?: {
+    id: string;
+    name: string;
+    avatarUrl: string | null;
+  } | null;
   patientName?: string;
 };
 
