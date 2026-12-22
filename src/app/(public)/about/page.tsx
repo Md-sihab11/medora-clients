@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { serverGet } from "@/lib/server-api";
+import type { Doctor, Department } from "@/lib/types";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -45,33 +47,6 @@ const PRINCIPLES = [
   },
 ];
 
-const TEAM = [
-  {
-    name: "Dr. Farhana Rahman",
-    role: "Clinical Advisory Lead",
-    credential: "MBBS, FCPS (Medicine)",
-    focus: "Reviews specialty criteria and consultation standards across the platform.",
-  },
-  {
-    name: "Dr. Kamrul Hasan",
-    role: "Cardiology Advisor",
-    credential: "MBBS, MD (Cardiology)",
-    focus: "Validates cardiology triage pathways and referral guidance.",
-  },
-  {
-    name: "Dr. Sneha Das",
-    role: "Pediatrics Advisor",
-    credential: "MBBS, DCH",
-    focus: "Oversees child-health content and age-appropriate booking rules.",
-  },
-  {
-    name: "Ahsanul Karim",
-    role: "Head of Clinic Partnerships",
-    credential: "MBA (Healthcare)",
-    focus: "Onboards private clinics, diagnostic centres and their schedules.",
-  },
-];
-
 const STANDARDS = [
   "License and qualification review before publication",
   "Server-verified payments confirmed by signed webhook",
@@ -81,7 +56,14 @@ const STANDARDS = [
   "Explicit disclaimers on all AI-generated guidance",
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const [doctorResult, departmentResult] = await Promise.all([
+    serverGet<Doctor[]>("/api/doctors?limit=8&sort=newest"),
+    serverGet<Department[]>("/api/departments"),
+  ]);
+  const doctors = doctorResult.data ?? [];
+  const departments = new Map((departmentResult.data ?? []).map((department) => [department.id, department.name]));
+
   return (
     <>
       {/* Hero */}
@@ -176,49 +158,51 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Advisory team */}
+      {/* Live doctor directory sample */}
       <section className="border-y border-border bg-[var(--brand-tint)] py-16 sm:py-20 dark:bg-muted/40">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="flex flex-col gap-3">
             <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-primary">
               <span className="h-px w-6 bg-primary/50" aria-hidden="true" />
-              Healthcare advisory team
+              Doctors on Medora
             </span>
             <h2 className="text-3xl font-extrabold tracking-tight text-[var(--brand-ink)] dark:text-foreground">
-              The people who vet every profile
+              Specialists currently listed
             </h2>
+            <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
+              These profiles are loaded from the live approved-doctors API. The list changes as doctors are approved or updated.
+            </p>
           </div>
 
-          <div className="mt-9 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {TEAM.map((member) => (
-              <div
-                key={member.name}
-                className="flex h-full flex-col rounded-2xl border border-border bg-card p-6 text-center shadow-sm"
-              >
-                <span className="mx-auto flex size-16 items-center justify-center rounded-full bg-primary/10 text-lg font-extrabold text-primary">
-                  {member.name
-                    .split(" ")
-                    .filter(Boolean)
-                    .map((part) => part[0])
-                    .join("")
-                    .slice(0, 2)
-                    .toUpperCase()}
-                </span>
-                <h3 className="mt-4 text-base font-bold text-foreground">
-                  {member.name}
-                </h3>
-                <p className="mt-1 text-xs font-bold uppercase tracking-wider text-primary">
-                  {member.role}
-                </p>
-                <p className="mt-1 text-xs font-medium text-muted-foreground">
-                  {member.credential}
-                </p>
-                <p className="mt-3 flex-1 text-sm leading-6 text-muted-foreground">
-                  {member.focus}
-                </p>
-              </div>
-            ))}
-          </div>
+          {doctorResult.error ? (
+            <p className="mt-8 rounded-2xl border border-destructive/30 bg-card p-6 text-sm text-destructive">
+              Doctor profiles could not be loaded from the backend.
+            </p>
+          ) : doctors.length === 0 ? (
+            <p className="mt-8 rounded-2xl border border-dashed border-border bg-card p-8 text-sm text-muted-foreground">
+              No approved doctor profiles are available yet.
+            </p>
+          ) : (
+            <div className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {doctors.slice(0, 4).map((doctor) => (
+                <Link key={doctor.id} href={`/doctors/${doctor.id}`} className="group overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg">
+                  {doctor.avatarUrl ? (
+                    <img src={doctor.avatarUrl} alt={doctor.name} className="h-44 w-full object-cover" />
+                  ) : (
+                    <div className="flex h-44 items-center justify-center bg-primary/5 text-3xl font-extrabold text-primary">
+                      {doctor.name.split(" ").map((part) => part[0]).slice(0, 2).join("").toUpperCase()}
+                    </div>
+                  )}
+                  <div className="p-4">
+                    <h3 className="font-bold text-foreground">{doctor.name}</h3>
+                    <p className="mt-1 text-xs font-semibold text-primary">{departments.get(doctor.departmentId) ?? "Specialist"}</p>
+                    <p className="mt-2 line-clamp-2 text-xs text-muted-foreground">{doctor.qualifications.join(" · ")}</p>
+                    <p className="mt-2 text-xs text-muted-foreground">{doctor.experienceYears} years experience</p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
