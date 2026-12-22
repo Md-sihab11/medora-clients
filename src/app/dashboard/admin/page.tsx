@@ -5,7 +5,7 @@ import { Activity, ArrowRight, CalendarDays, ShieldCheck, Users, Wallet } from "
 import { PageHeader } from "@/components/shared/page-header";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { StatusBadge } from "@/components/dashboard/status-badge";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { useAdminAppointments, useAdminUsers, useOperatorAnalytics, usePendingDoctors } from "@/lib/hooks/admin";
 import { useDoctors } from "@/lib/hooks/doctors";
 import { useDepartments } from "@/lib/hooks/admin";
@@ -53,7 +53,7 @@ export default function AdminOverviewPage() {
       <section className="rounded-2xl border border-border bg-card p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div><h2 className="font-bold">Pending doctor applications</h2><p className="mt-1 text-xs text-muted-foreground">Loaded from GET /api/admin/doctors/pending.</p></div>
-          <Button asChild variant="outline" size="sm"><Link href="/dashboard/admin/doctors">Review applications <ArrowRight /></Link></Button>
+          <Link href="/dashboard/admin/doctors" className={buttonVariants({ variant: "outline", size: "sm" })}>Review applications <ArrowRight /></Link>
         </div>
         {pending.isLoading ? <p className="py-6 text-sm text-muted-foreground">Loading applications…</p>
         : pending.isError ? <p className="py-6 text-sm text-destructive">{pending.error.message}</p>
@@ -69,7 +69,7 @@ export default function AdminOverviewPage() {
       <section className="rounded-2xl border border-border bg-card p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div><h2 className="font-bold">Recent appointments</h2><p className="mt-1 text-xs text-muted-foreground">Latest records returned by the admin API.</p></div>
-          <Button asChild variant="outline" size="sm"><Link href="/dashboard/admin/appointments">View all <ArrowRight /></Link></Button>
+          <Link href="/dashboard/admin/appointments" className={buttonVariants({ variant: "outline", size: "sm" })}>View all <ArrowRight /></Link>
         </div>
         {appointments.isLoading ? <p className="py-6 text-sm text-muted-foreground">Loading appointments…</p>
         : appointments.isError ? <p className="py-6 text-sm text-destructive">{appointments.error.message}</p>

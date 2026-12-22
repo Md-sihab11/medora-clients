@@ -1,6 +1,6 @@
 "use client";
 
-import { useQueries } from "@tanstack/react-query";
+import { useQueries, type Query } from "@tanstack/react-query";
 import { CreditCard, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
@@ -37,7 +37,7 @@ export default function PatientPaymentsPage() {
       queryKey: ["payments", "appointment", appointment.id],
       queryFn: () => api.get<AppointmentPaymentStatus>(`/api/payments/appointment/${appointment.id}`),
       retry: false,
-      refetchInterval: (query) => {
+      refetchInterval: (query: Query<AppointmentPaymentStatus, Error>) => {
         const status = query.state.data?.paymentStatus;
         return status === "PAID" || status === "FAILED" ? false : 2500;
       },

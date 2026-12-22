@@ -102,7 +102,7 @@ export default function OperatorSchedulePage() {
           <>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <label className="space-y-1.5 text-xs font-semibold">Clinic
-                <Select value={clinicId} onValueChange={setClinicId}>
+                <Select value={clinicId} onValueChange={(value) => setClinicId(value ?? "")}>
                   <SelectTrigger><SelectValue placeholder="Choose clinic" /></SelectTrigger>
                   <SelectContent>{assignedClinics.map((clinic) => <SelectItem key={clinic.id} value={clinic.id}>{clinic.name} · {clinic.city}</SelectItem>)}</SelectContent>
                 </Select>
