@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight, Bot, Send, ShieldCheck, Stethoscope, User } from "lucide-react";
 import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -53,6 +54,7 @@ function formatDate(value: string) {
 }
 
 export function AssistantChat() {
+  const { user, isLoading: authLoading } = useAuth();
   const [messages, setMessages] = useState<AssistantMessage[]>([
     {
       id: "welcome",
@@ -71,6 +73,10 @@ export function AssistantChat() {
 
   async function send(rawText: string) {
     const symptoms = rawText.trim();
+    if (authLoading || !user || user.role !== "PATIENT") {
+      toast.error("Sign in with a Patient account to use the AI assistant.");
+      return;
+    }
     if (symptoms.length < 10 || pending) {
       if (symptoms.length > 0 && symptoms.length < 10) toast.error("Please describe the symptoms in at least 10 characters.");
       return;
@@ -116,6 +122,21 @@ export function AssistantChat() {
     } finally {
       setPending(false);
     }
+  }
+
+  if (authLoading) {
+    return <div className="rounded-2xl border border-border bg-card p-8 text-center text-sm text-muted-foreground">Checking your Medora account…</div>;
+  }
+
+  if (!user || user.role !== "PATIENT") {
+    return (
+      <div className="rounded-2xl border border-border bg-card p-8 text-center">
+        <Bot className="mx-auto size-9 text-primary" />
+        <h2 className="mt-3 font-bold text-foreground">Patient sign-in required</h2>
+        <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground">The AI triage and doctor-matching endpoints are available to signed-in Patient accounts.</p>
+        <Link href="/login?next=%2Fai-assistant" className="mt-4 inline-flex rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground">Sign in</Link>
+      </div>
+    );
   }
 
   return (
