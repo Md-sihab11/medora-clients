@@ -5,7 +5,6 @@ import {
   MapPin,
   Star,
   Stethoscope,
-  Wallet,
 } from "lucide-react";
 import type { Doctor } from "@/lib/types";
 import { DoctorCardImage } from "@/components/doctors/doctor-card-image";
