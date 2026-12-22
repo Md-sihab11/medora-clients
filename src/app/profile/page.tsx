@@ -14,7 +14,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { useDepartments, useClinics } from "@/lib/hooks/admin";
 import { useApplyAsDoctor } from "@/lib/hooks/profile";
 import { useMyDoctorProfile } from "@/lib/hooks/practice";
-import type { Clinic, Department } from "@/lib/types";
 
 type Profile = {
   id: string;
