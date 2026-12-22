@@ -1,0 +1,146 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Building2,
+  MapPin,
+  Phone,
+  Stethoscope,
+} from "lucide-react";
+import type { Clinic, Department, Doctor } from "@/lib/types";
+import { serverGet } from "@/lib/server-api";
+import { EmptyState } from "@/components/shared/empty-state";
+
+export const metadata: Metadata = {
+  title: "Clinic Details",
+  description: "View Medora clinic information and specialists associated with the clinic.",
+};
+
+function initials(name: string) {
+  return name.split(" ").filter(Boolean).map((part) => part[0]).slice(0, 2).join("").toUpperCase();
+}
+
+function formatFee(value: number) {
+  return new Intl.NumberFormat("en-BD", {
+    style: "currency",
+    currency: "BDT",
+    maximumFractionDigits: 0,
+  }).format(value);
+}
+
+export default async function ClinicDetailsPage({
+  params,
+}: {
+  params: Promise<{ clinicId: string }>;
+}) {
+  const { clinicId } = await params;
+  const [clinicResult, doctorResult, departmentResult] = await Promise.all([
+    serverGet<Clinic[]>("/api/clinics"),
+    serverGet<Doctor[]>("/api/doctors?clinicId=" + clinicId + "&limit=50"),
+    serverGet<Department[]>("/api/departments"),
+  ]);
+
+  const clinic = (clinicResult.data ?? []).find((item) => item.id === clinicId && item.isActive);
+
+  if (!clinic) {
+    return (
+      <section className="mx-auto max-w-3xl px-5 py-16 sm:px-8">
+        <EmptyState
+          icon={Building2}
+          title="Clinic not found"
+          description="This clinic is not available in the current Medora directory."
+          action={{ label: "Browse clinics", href: "/clinics" }}
+        />
+      </section>
+    );
+  }
+
+  const doctors = doctorResult.data ?? [];
+  const departments = departmentResult.data ?? [];
+  const departmentNames = new Map(departments.map((department) => [department.id, department.name]));
+
+  return (
+    <>
+      <section className="border-b border-border bg-[var(--brand-tint)] dark:bg-muted/30">
+        <div className="mx-auto max-w-7xl px-5 py-8 sm:px-8 sm:py-10">
+          <Link href="/clinics" className="inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:underline">
+            <ArrowLeft className="size-4" /> All clinics
+          </Link>
+          <article className="mt-5 overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+            <div className="relative h-52 bg-muted sm:h-72">
+              {clinic.coverImageUrl ? (
+                <Image src={clinic.coverImageUrl} alt={clinic.name} fill unoptimized priority sizes="100vw" className="object-cover" />
+              ) : (
+                <div className="flex h-full items-center justify-center bg-primary/5 text-primary"><Building2 className="size-16" /></div>
+              )}
+            </div>
+            <div className="p-5 sm:p-8">
+              <div className="flex flex-wrap items-start gap-4">
+                {clinic.logoUrl ? (
+                  <Image src={clinic.logoUrl} alt={clinic.name + " logo"} width={64} height={64} unoptimized className="size-16 rounded-xl border border-border object-cover" />
+                ) : (
+                  <span className="flex size-16 items-center justify-center rounded-xl bg-primary/10 text-primary"><Building2 className="size-8" /></span>
+                )}
+                <div className="min-w-0 flex-1">
+                  <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">{clinic.name}</h1>
+                  <p className="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground"><MapPin className="size-4 shrink-0 text-primary" />{[clinic.address, clinic.city].filter(Boolean).join(", ")}</p>
+                  {clinic.phone ? <a href={"tel:" + clinic.phone} className="mt-2 inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:underline"><Phone className="size-4" />{clinic.phone}</a> : null}
+                </div>
+              </div>
+              {clinic.description ? <p className="mt-5 max-w-3xl whitespace-pre-line text-sm leading-7 text-muted-foreground">{clinic.description}</p> : null}
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-12">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-primary">Clinic directory</p>
+            <h2 className="mt-1 text-2xl font-extrabold text-foreground">Specialists at this clinic</h2>
+          </div>
+          <p className="text-sm text-muted-foreground">{doctors.length} {doctors.length === 1 ? "specialist" : "specialists"} found</p>
+        </div>
+
+        {doctorResult.error ? (
+          <div className="rounded-2xl border border-destructive/30 bg-card p-6 text-sm text-muted-foreground">Specialist information could not be loaded. Please try again later.</div>
+        ) : doctors.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-border bg-card p-10 text-center">
+            <Stethoscope className="mx-auto size-8 text-primary" />
+            <h3 className="mt-3 font-bold text-foreground">No specialists listed yet</h3>
+            <p className="mt-2 text-sm text-muted-foreground">Medora has no approved doctors associated with this clinic yet.</p>
+            <Link href="/doctors" className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-primary hover:underline">Browse all doctors <ArrowRight className="size-4" /></Link>
+          </div>
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {doctors.map((doctor) => (
+              <Link key={doctor.id} href={"/doctors/" + doctor.id} className="group rounded-2xl border border-border bg-card p-4 transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg">
+                <div className="flex items-center gap-3">
+                  <div className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-primary/10">
+                    {doctor.avatarUrl ? <Image src={doctor.avatarUrl} alt={doctor.name} fill unoptimized sizes="64px" className="object-cover" /> : <span className="flex h-full items-center justify-center text-sm font-extrabold text-primary">{initials(doctor.name)}</span>}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="truncate text-sm font-bold text-foreground group-hover:text-primary">{doctor.name}</h3>
+                    <p className="mt-1 text-xs font-semibold text-primary">{departmentNames.get(doctor.departmentId) ?? "Specialist"}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">{doctor.experienceYears} years experience</p>
+                  </div>
+                </div>
+                <p className="mt-3 line-clamp-2 text-xs leading-5 text-muted-foreground">{doctor.qualifications.join(" · ")}</p>
+                <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
+                  <span className="text-sm font-extrabold text-primary">{formatFee(doctor.consultationFee)}</span>
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-primary">View profile <ArrowUpRightIcon /></span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+    </>
+  );
+}
+
+function ArrowUpRightIcon() {
+  return <ArrowRight className="size-3.5" />;
+}
