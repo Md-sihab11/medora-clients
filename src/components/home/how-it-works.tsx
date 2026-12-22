@@ -1,0 +1,102 @@
+import {
+  CalendarCheck2,
+  CreditCard,
+  MessageSquareHeart,
+  Search,
+  Video,
+} from "lucide-react";
+
+const STEPS = [
+  {
+    icon: Search,
+    title: "Find Doctor",
+    description:
+      "Search verified specialists by department, city, consultation fee or experience.",
+  },
+  {
+    icon: CalendarCheck2,
+    title: "Pick Slot",
+    description:
+      "See real availability and reserve a time that works — in-person or online video.",
+  },
+  {
+    icon: CreditCard,
+    title: "Instant Payment",
+    description:
+      "Confirm your booking with a secure Stripe checkout and get an instant receipt.",
+  },
+  {
+    icon: Video,
+    title: "Get Consultation",
+    description:
+      "Attend your visit, receive a digital prescription and keep your records in one place.",
+  },
+];
+
+export function HowItWorks() {
+  return (
+    <section id="how-it-works" className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20">
+      <div className="flex flex-col gap-3 text-center">
+        <span className="inline-flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-primary">
+          <span className="h-px w-6 bg-primary/50" aria-hidden="true" />
+          How Medora works
+          <span className="h-px w-6 bg-primary/50" aria-hidden="true" />
+        </span>
+
+        <h2 className="mx-auto max-w-2xl text-3xl font-extrabold tracking-tight text-[var(--brand-ink)] sm:text-4xl dark:text-foreground">
+          Four steps from symptom to specialist
+        </h2>
+
+        <p className="mx-auto max-w-2xl text-base leading-7 text-muted-foreground">
+          No phone calls, no waiting rooms queues. Book a guaranteed slot in
+          under two minutes.
+        </p>
+      </div>
+
+      <ol className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {STEPS.map((step, index) => {
+          const Icon = step.icon;
+
+          return (
+            <li
+              key={step.title}
+              className="relative flex h-full flex-col rounded-2xl border border-border bg-card p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/5"
+            >
+              <span className="absolute right-5 top-5 text-5xl font-extrabold text-primary/10">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+
+              <span className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                <Icon className="size-6" strokeWidth={2} />
+              </span>
+
+              <h3 className="mt-5 text-lg font-bold text-foreground">
+                {step.title}
+              </h3>
+
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                {step.description}
+              </p>
+
+              {index < STEPS.length - 1 ? (
+                <span
+                  aria-hidden="true"
+                  className="absolute -bottom-3 left-1/2 hidden h-6 w-px -translate-x-1/2 bg-gradient-to-b from-primary/40 to-transparent lg:block"
+                />
+              ) : null}
+            </li>
+          );
+        })}
+      </ol>
+
+      <p className="mt-10 flex items-center justify-center gap-2 text-sm font-semibold text-muted-foreground">
+        <MessageSquareHeart className="size-4 text-primary" />
+        Need guidance first? Ask the{" "}
+        <a href="/ai-assistant" className="text-primary underline-offset-4 hover:underline">
+          AI Health Assistant
+        </a>
+        .
+      </p>
+    </section>
+  );
+}
