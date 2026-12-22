@@ -68,7 +68,7 @@ async function DepartmentGrid() {
             return (
               <Link
                 key={department.id}
-                href={`/doctors?departmentId=${department.id}`}
+                href={`/departments/${department.id}`}
                 className="group flex items-center gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5"
               >
                 <span className="relative size-14 shrink-0 overflow-hidden rounded-2xl bg-muted">
