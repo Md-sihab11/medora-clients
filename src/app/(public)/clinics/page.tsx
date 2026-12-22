@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import {
@@ -17,8 +18,13 @@ export const metadata: Metadata = {
     "Medora's partner private clinics and diagnostic centres — browse locations, contact details and available specialists.",
 };
 
+type ClinicWithImages = Clinic & {
+  logoUrl?: string | null;
+  coverImageUrl?: string | null;
+};
+
 async function ClinicCatalogue() {
-  const result = await serverGet<Clinic[]>("/api/clinics");
+  const result = await serverGet<ClinicWithImages[]>("/api/clinics");
   const clinics = (result.data ?? []).filter((clinic) => clinic.isActive);
 
   if (clinics.length === 0) {
@@ -52,10 +58,33 @@ async function ClinicCatalogue() {
           key={clinic.id}
           className="flex h-full flex-col rounded-2xl border border-border bg-card p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl hover:shadow-primary/5"
         >
+          {clinic.coverImageUrl ? (
+            <div className="relative -mx-6 -mt-6 mb-5 h-44 overflow-hidden">
+              <Image
+                src={clinic.coverImageUrl}
+                alt={clinic.name}
+                fill
+                unoptimized
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                className="object-cover"
+              />
+            </div>
+          ) : null}
           <div className="flex items-start gap-3">
-            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-              <Building2 className="size-6" />
-            </span>
+            {clinic.logoUrl ? (
+              <Image
+                src={clinic.logoUrl}
+                alt={clinic.name + " logo"}
+                width={48}
+                height={48}
+                unoptimized
+                className="size-12 shrink-0 rounded-xl object-cover"
+              />
+            ) : (
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                <Building2 className="size-6" />
+              </span>
+            )}
             <div className="min-w-0">
               <h2 className="text-base font-bold text-foreground">
                 {clinic.name}
