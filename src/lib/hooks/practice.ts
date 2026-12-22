@@ -14,11 +14,33 @@ export const practiceKeys = {
   all: ["practice"] as const,
   slots: () => [...practiceKeys.all, "slots"] as const,
   prescriptions: () => [...practiceKeys.all, "prescriptions"] as const,
+  profile: () => [...practiceKeys.all, "doctor-profile"] as const,
 };
 
 /* ------------------------------------------------------------------ */
-/* Availability (doctor)                                               */
+/* Doctor profile and availability                                     */
 /* ------------------------------------------------------------------ */
+
+export type MyDoctorProfile = {
+  id: string;
+  verificationStatus: "PENDING_REVIEW" | "APPROVED" | "REJECTED";
+  avatarUrl: string | null;
+  departmentId: string;
+  clinicIds: string[];
+  qualifications: string[];
+  experienceYears: number;
+  consultationFee: number;
+  bio: string;
+  licenseNumber: string;
+  verificationNote: string | null;
+};
+
+export function useMyDoctorProfile() {
+  return useQuery({
+    queryKey: practiceKeys.profile(),
+    queryFn: () => api.get<MyDoctorProfile>("/api/doctors/me"),
+  });
+}
 
 export function useMySlots() {
   return useQuery({
