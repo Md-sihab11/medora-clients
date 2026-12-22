@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { api, apiList, ApiError } from "@/lib/api";
+import { api, apiList } from "@/lib/api";
 import type { Doctor, DoctorReviews, Slot } from "@/lib/types";
 
 export const doctorsKeys = {
@@ -44,23 +44,17 @@ export function useDoctors(filters: DoctorListFilters) {
 }
 
 /**
- * Single specialist profile.
- *
- * `GET /api/doctors/:id` was approved but is not deployed yet — a 404 is
- * surfaced as `null` so the page can fall back to the list payload instead of
- * crashing.
+ * Find one specialist using the current public list endpoint.
+ * The backend does not expose GET /api/doctors/:id yet, so do not call it.
+ * The current backend allows up to 50 doctors per page.
  */
 export function useDoctor(doctorId?: string) {
   return useQuery({
     queryKey: doctorsKeys.detail(doctorId ?? "none"),
     enabled: Boolean(doctorId),
     queryFn: async () => {
-      try {
-        return await api.get<Doctor>(`/api/doctors/${doctorId}`);
-      } catch (error) {
-        if (error instanceof ApiError && error.status === 404) return null;
-        throw error;
-      }
+      const result = await apiList<Doctor>("/api/doctors?limit=50");
+      return result.items.find((doctor) => doctor.id === doctorId) ?? null;
     },
     retry: false,
   });
