@@ -331,7 +331,6 @@ export default async function DoctorProfilePage({
           <div className="lg:sticky lg:top-24 lg:self-start">
             <BookingPanel
               doctorId={doctor.id}
-              doctorName={doctor.name}
               consultationFee={doctor.consultationFee}
               clinics={clinics.map((clinic) => ({
                 id: clinic.id,
