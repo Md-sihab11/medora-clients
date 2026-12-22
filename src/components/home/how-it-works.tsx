@@ -1,9 +1,9 @@
 import {
   CalendarCheck2,
   CreditCard,
+  FileText,
   MessageSquareHeart,
   Search,
-  Video,
 } from "lucide-react";
 
 const STEPS = [
@@ -17,19 +17,19 @@ const STEPS = [
     icon: CalendarCheck2,
     title: "Pick Slot",
     description:
-      "See real availability and reserve a time that works — in-person or online video.",
+      "Choose a published slot from the doctor's live availability calendar.",
   },
   {
     icon: CreditCard,
     title: "Instant Payment",
     description:
-      "Confirm your booking with a secure Stripe checkout and get an instant receipt.",
+      "Complete Stripe checkout. The backend confirms the payment through its signed webhook.",
   },
   {
-    icon: Video,
-    title: "Get Consultation",
+    icon: FileText,
+    title: "Complete your visit",
     description:
-      "Attend your visit, receive a digital prescription and keep your records in one place.",
+      "After a completed appointment, your doctor can create a prescription stored in your account.",
   },
 ];
 
@@ -48,8 +48,8 @@ export function HowItWorks() {
         </h2>
 
         <p className="mx-auto max-w-2xl text-base leading-7 text-muted-foreground">
-          No phone calls, no waiting rooms queues. Book a guaranteed slot in
-          under two minutes.
+          Browse approved specialists, choose live availability and track your
+          appointment and payment status in your Medora account.
         </p>
       </div>
 
