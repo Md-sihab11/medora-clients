@@ -39,8 +39,8 @@ export function DoctorCardImage({
       alt={alt}
       fill
       unoptimized
-      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-      className="object-cover object-center transition duration-500 group-hover:scale-[1.03]"
+      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 20vw"
+      className="object-contain object-center p-1 transition duration-500 group-hover:scale-[1.02]"
       onError={() => setFailedUrl(imageUrl)}
     />
   );

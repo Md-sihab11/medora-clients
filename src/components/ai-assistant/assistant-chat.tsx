@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -18,6 +17,7 @@ import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SafeMediaImage } from "@/components/shared/safe-media-image";
 import type { Clinic, Department, Doctor } from "@/lib/types";
 
 type TriageResult = {
@@ -54,11 +54,18 @@ type AssistantMessage = {
   resultLabel?: string;
 };
 
+type AssistantChatResult = {
+  reply: string;
+  source: "GEMINI_AI" | "RULE_BASED_FALLBACK" | "RULE_BASED_SAFETY";
+};
+
 const QUICK_PROMPTS = [
   "Find me a cardiologist in Dhaka",
   "I need a skin specialist",
   "Show clinics in Dhaka",
   "I have had a fever for three days",
+  "How can I book an appointment?",
+  "What should I do if I have a headache?",
 ];
 
 const DEPARTMENT_ALIASES: { terms: string[]; matches: RegExp }[] = [
@@ -77,6 +84,9 @@ const DEPARTMENT_ALIASES: { terms: string[]; matches: RegExp }[] = [
   { terms: ["endocrinologist", "endocrinology", "diabetes", "thyroid"], matches: /endocrin|diabetes|thyroid/i },
   { terms: ["gastroenterologist", "gastroenterology", "stomach", "digestion"], matches: /gastro|digest/i },
   { terms: ["pulmonologist", "pulmonology", "lung specialist"], matches: /pulmon|respiratory/i },
+  { terms: ["cardio doctor", "heart doctor"], matches: /cardio|heart/i },
+  { terms: ["skin doctor"], matches: /dermat|skin/i },
+  { terms: ["matha", "brain doctor"], matches: /neuro|brain/i },
 ];
 
 function normalize(value: string) {
@@ -294,10 +304,12 @@ export function AssistantChat() {
       const maxFee = findMaxFee(query);
       const wantsClinic = /\b(clinic|clinics|hospital|hospitals|diagnostic)\b/i.test(query);
       const wantsDoctor = /\b(doctor|doctors|specialist|specialists|physician|cardiologist|dermatologist|neurologist)\b/i.test(query);
-      const hasSymptom = /\b(suffering|symptom|pain|fever|cough|cold|rash|dizzy|dizziness|headache|vomit|vomiting|nausea|diarrhea|bleeding|swelling|breathing|chest pain|sore throat|shortness of breath|stomach ache|back pain)\b/i.test(query);
+      const hasSymptom = /\b(suffering|symptom|pain|fever|temperature|cough|cold|rash|dizzy|dizziness|headache|migraine|vomit|vomiting|nausea|diarrhea|diarrhoea|bleeding|swelling|breathing|chest pain|sore throat|shortness of breath|stomach ache|back pain|itch|itching|weakness|fatigue|burning)\b|buk betha|buk dhorfor|shash kosto|matha betha|matha ghura|pet betha|jor|jhor|kashi|sordi|bomi|chulkani|durbol|জ্বর|কাশি|সর্দি|মাথা ব্যথা|পেট ব্যথা|শ্বাসকষ্ট|বুকে ব্যথা|বমি|চুলকানি|দুর্বলতা|জ্বালা/i.test(query);
       const department = findDepartment(query, departments);
+      const asksKnowledgeQuestion = /\b(what is|what are|why|how|tell me about|explain|meaning of|difference between|when should|can i|should i|is it|question about)\b|\b(ki|keno|kivabe|mane|bojhao)\b|কি|কেন|কিভাবে|মানে|ব্যাখ্যা/i.test(query);
+      const explicitlyWantsResults = /\b(find|search|show|list|browse|looking for|recommend|book me|need a doctor|need a specialist)\b|খুঁজে দাও|দেখাও|ডাক্তার চাই|বিশেষজ্ঞ চাই/i.test(query);
 
-      if (hasSymptom) {
+      if (hasSymptom && query.length >= 10) {
         const triage = await api.post<TriageResult>("/api/ai/triage", { symptoms: query });
         const suggested = triage.suggestedDepartments
           .map((name) => departments.find((item) => normalize(item.name) === normalize(name)))
@@ -314,6 +326,22 @@ export function AssistantChat() {
           department: suggested[0] ?? null,
           resultLabel: "Specialists matched to your symptoms",
         });
+        return;
+      }
+
+      if (asksKnowledgeQuestion && !explicitlyWantsResults) {
+        const conversation = [
+          ...messages.map((item) => ({
+            role: item.role,
+            content: item.text.slice(0, 1800),
+          })),
+          { role: "user" as const, content: query.slice(0, 1800) },
+        ].slice(-10);
+
+        const answer = await api.post<AssistantChatResult>("/api/ai/chat", {
+          messages: conversation,
+        });
+        appendAssistant({ text: answer.reply });
         return;
       }
 
@@ -359,9 +387,18 @@ export function AssistantChat() {
         return;
       }
 
-      appendAssistant({
-        text: "I can help with that. Are you looking for a doctor, a specialist by department, or a clinic? You can also tell me your city or consultation budget.",
+      const conversation = [
+        ...messages.map((item) => ({
+          role: item.role,
+          content: item.text.slice(0, 1800),
+        })),
+        { role: "user" as const, content: query.slice(0, 1800) },
+      ].slice(-10);
+
+      const answer = await api.post<AssistantChatResult>("/api/ai/chat", {
+        messages: conversation,
       });
+      appendAssistant({ text: answer.reply });
     } catch (error) {
       const message = getApiMessage(error);
       toast.error(message);
@@ -393,7 +430,7 @@ export function AssistantChat() {
           <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><Bot className="size-5" /></span>
           <div className="min-w-0">
             <p className="text-sm font-bold text-foreground">Medora AI Assistant</p>
-            <p className="text-xs text-muted-foreground">Doctors, specialists and clinics from our live database</p>
+            <p className="text-xs text-muted-foreground">Ask questions or find doctors, specialists and clinics from Medora's live database</p>
           </div>
         </div>
         <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/60 bg-amber-50 px-3 py-1 text-[11px] font-bold text-amber-700 dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-400"><ShieldCheck className="size-3.5" /> Guidance, not diagnosis</span>
@@ -441,11 +478,13 @@ export function AssistantChat() {
                       <Link key={doctor.id} href={"/doctors/" + doctor.id} className="group overflow-hidden rounded-xl border border-border bg-card p-3 transition hover:border-primary/40 hover:shadow-md">
                         <div className="flex items-start gap-3">
                           <div className="relative size-[68px] shrink-0 overflow-hidden rounded-lg bg-primary/10">
-                            {doctor.avatarUrl ? (
-                              <Image src={doctor.avatarUrl} alt={doctor.name} fill unoptimized sizes="68px" className="object-cover" />
-                            ) : (
-                              <span className="flex h-full items-center justify-center text-sm font-extrabold text-primary">{initials(doctor.name)}</span>
-                            )}
+                            <SafeMediaImage
+                              src={doctor.avatarUrl}
+                              alt={doctor.name}
+                              sizes="68px"
+                              className="object-contain p-1"
+                              fallback={<span className="flex h-full items-center justify-center text-sm font-extrabold text-primary">{initials(doctor.name)}</span>}
+                            />
                           </div>
                           <div className="min-w-0 flex-1">
                             <h3 className="truncate text-sm font-bold text-foreground group-hover:text-primary">{doctor.name}</h3>
@@ -480,11 +519,13 @@ export function AssistantChat() {
                     {message.clinics.map((clinic) => (
                       <Link key={clinic.id} href={"/clinics/" + clinic.id} className="group flex min-w-0 gap-3 rounded-xl border border-border bg-card p-3 transition hover:border-primary/40 hover:shadow-md">
                         <div className="relative size-[68px] shrink-0 overflow-hidden rounded-lg bg-primary/10">
-                          {clinic.logoUrl || clinic.coverImageUrl ? (
-                            <Image src={(clinic.logoUrl || clinic.coverImageUrl) as string} alt={clinic.name} fill unoptimized sizes="68px" className="object-cover" />
-                          ) : (
-                            <span className="flex h-full items-center justify-center text-primary"><Building2 className="size-7" /></span>
-                          )}
+                          <SafeMediaImage
+                            src={clinic.logoUrl || clinic.coverImageUrl}
+                            alt={clinic.name}
+                            sizes="68px"
+                            className="object-contain p-1"
+                            fallback={<span className="flex h-full items-center justify-center text-primary"><Building2 className="size-7" /></span>}
+                          />
                         </div>
                         <div className="min-w-0 flex-1">
                           <h3 className="line-clamp-2 text-sm font-bold text-foreground group-hover:text-primary">{clinic.name}</h3>
@@ -514,7 +555,7 @@ export function AssistantChat() {
 
       <form onSubmit={(event) => { event.preventDefault(); void send(input); }} className="flex items-center gap-2 p-3 sm:gap-3 sm:p-5">
         <label htmlFor="assistant-input" className="sr-only">Ask Medora to find a doctor or clinic</label>
-        <Input id="assistant-input" value={input} onChange={(event) => setInput(event.target.value)} placeholder="Find a doctor, specialist or clinic..." className="h-11 min-w-0 flex-1" autoComplete="off" />
+        <Input id="assistant-input" value={input} onChange={(event) => setInput(event.target.value)} placeholder="Ask anything or find a doctor / clinic..." aria-label="Ask Medora a question" className="h-11 min-w-0 flex-1" autoComplete="off" />
         <Button type="submit" disabled={pending || catalogueLoading || input.trim().length < 3} className="h-11 shrink-0 rounded-full px-4 text-sm font-bold sm:px-5"><Send className="size-4" /><span className="hidden sm:inline">Send</span></Button>
       </form>
       <p className="border-t border-border px-3 py-3 text-[11px] leading-5 text-muted-foreground sm:px-5">In an emergency call 999 or visit the nearest emergency department. Sign in with a Patient account to use AI symptom guidance and matching. Medora does not diagnose or prescribe.</p>

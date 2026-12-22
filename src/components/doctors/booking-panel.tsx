@@ -36,7 +36,7 @@ export function BookingPanel({
   const { user } = useAuth();
   const dateRange = useMemo(() => {
     const from = new Date();
-    const to = new Date(from.getTime() + 30 * 24 * 60 * 60 * 1000);
+    const to = new Date(from.getTime() + 45 * 24 * 60 * 60 * 1000);
     return { from: from.toISOString(), to: to.toISOString() };
   }, []);
 
@@ -57,8 +57,11 @@ export function BookingPanel({
   const [bookedAppointmentId, setBookedAppointmentId] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!selectedSlotId && slots.length > 0) {
+    const selectedStillAvailable = slots.some((slot) => slot.id === selectedSlotId);
+    if (slots.length > 0 && !selectedStillAvailable) {
       setSelectedSlotId(slots[0].id);
+    } else if (slots.length === 0 && selectedSlotId) {
+      setSelectedSlotId("");
     }
   }, [selectedSlotId, slots]);
 
@@ -168,8 +171,8 @@ export function BookingPanel({
                 Checking available times...
               </div>
             ) : slotsQuery.isError ? (
-              <p className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-xs text-destructive">
-                Available times could not be loaded. Please refresh this page.
+              <p className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-xs leading-5 text-destructive">
+                {slotsQuery.error instanceof Error ? slotsQuery.error.message : "Available times could not be loaded."} Please refresh this page and try again.
               </p>
             ) : slots.length > 0 ? (
               <select
@@ -187,7 +190,7 @@ export function BookingPanel({
               </select>
             ) : (
               <p className="rounded-lg border border-dashed border-border p-3 text-xs leading-5 text-muted-foreground">
-                No available slots in the next 30 days. Please check again later.
+                No appointment slots have been published for the next 45 days. Please try another specialist or contact the clinic. Doctors can publish available times from their dashboard.
               </p>
             )}
           </div>

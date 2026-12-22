@@ -81,6 +81,7 @@ export function useBookAppointment() {
       api.post<BookedAppointment>("/api/appointments", input),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: appointmentsKeys.all });
+      await queryClient.invalidateQueries({ queryKey: ["doctors", "slots"] });
     },
   });
 }

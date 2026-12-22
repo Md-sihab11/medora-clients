@@ -18,6 +18,7 @@ import { serverGet } from "@/lib/server-api";
 import { formatFee } from "@/components/doctors/doctor-card";
 import { BookingPanel } from "@/components/doctors/booking-panel";
 import { EmptyState } from "@/components/shared/empty-state";
+import { SafeMediaImage } from "@/components/shared/safe-media-image";
 
 export const metadata: Metadata = {
   title: "Specialist Profile & Booking",
@@ -129,21 +130,14 @@ export default async function DoctorProfilePage({
 
           <article className="mt-6 overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
             <div className="relative h-64 w-full bg-muted sm:h-80">
-              {doctor.avatarUrl ? (
-                <Image
-                  src={doctor.avatarUrl}
-                  alt={doctor.name}
-                  fill
-                  priority
-                  unoptimized
-                  sizes="100vw"
-                  className="object-cover object-center"
-                />
-              ) : (
-                <div className="flex h-full items-center justify-center bg-primary/5 text-6xl font-extrabold text-primary">
-                  {initials(doctor.name)}
-                </div>
-              )}
+              <SafeMediaImage
+                src={doctor.avatarUrl}
+                alt={doctor.name}
+                priority
+                sizes="100vw"
+                className="object-contain p-2"
+                fallback={<div className="flex h-full items-center justify-center bg-primary/5 text-6xl font-extrabold text-primary">{initials(doctor.name)}</div>}
+              />
             </div>
 
             <div className="p-6 sm:p-8">

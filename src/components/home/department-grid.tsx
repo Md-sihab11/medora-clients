@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Image from "next/image";
 import {
   ArrowRight,
   Baby,
@@ -13,6 +12,7 @@ import {
 } from "lucide-react";
 import { serverGet } from "@/lib/server-api";
 import type { Department } from "@/lib/types";
+import { SafeMediaImage } from "@/components/shared/safe-media-image";
 import { SectionHeading } from "@/components/shared/section-heading";
 
 const ICONS: { match: RegExp; icon: LucideIcon; tint: string }[] = [
@@ -68,24 +68,17 @@ async function DepartmentGrid() {
             return (
               <Link
                 key={department.id}
-                href={`/doctors?departmentId=${department.id}`}
+                href={`/departments/${department.id}`}
                 className="group flex items-center gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5"
               >
                 <span className="relative size-14 shrink-0 overflow-hidden rounded-2xl bg-muted">
-                  {department.imageUrl ? (
-                    <Image
-                      src={department.imageUrl}
-                      alt={department.name}
-                      fill
-                      unoptimized
-                      sizes="56px"
-                      className="object-cover"
-                    />
-                  ) : (
-                    <span className={`flex size-full items-center justify-center ${tint}`}>
-                      <Icon className="size-7" strokeWidth={1.9} />
-                    </span>
-                  )}
+                  <SafeMediaImage
+                    src={department.imageUrl}
+                    alt={department.name}
+                    sizes="56px"
+                    className="object-contain p-1"
+                    fallback={<span className={`flex size-full items-center justify-center ${tint}`}><Icon className="size-7" strokeWidth={1.9} /></span>}
+                  />
                 </span>
 
                 <div className="min-w-0 flex-1">

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import {
@@ -15,6 +14,7 @@ import {
 } from "lucide-react";
 import { serverGet } from "@/lib/server-api";
 import type { Department } from "@/lib/types";
+import { SafeMediaImage } from "@/components/shared/safe-media-image";
 import { SectionHeading } from "@/components/shared/section-heading";
 
 export const metadata: Metadata = {
@@ -87,24 +87,17 @@ async function DepartmentCatalogue() {
         return (
           <Link
             key={department.id}
-            href={`/doctors?departmentId=${department.id}`}
+            href={`/departments/${department.id}`}
             className="group flex h-full flex-col rounded-2xl border border-border bg-card p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl hover:shadow-primary/5"
           >
             <div className="relative h-44 overflow-hidden rounded-xl bg-muted">
-              {department.imageUrl ? (
-                <Image
-                  src={department.imageUrl}
-                  alt={department.name}
-                  fill
-                  unoptimized
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  className="object-cover transition duration-500 group-hover:scale-[1.03]"
-                />
-              ) : (
-                <div className={`flex h-full items-center justify-center ${tint}`}>
-                  <Icon className="size-12" strokeWidth={1.6} />
-                </div>
-              )}
+              <SafeMediaImage
+                src={department.imageUrl}
+                alt={department.name}
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                className="object-contain p-2 transition duration-500 group-hover:scale-[1.02]"
+                fallback={<div className={`flex h-full items-center justify-center ${tint}`}><Icon className="size-12" strokeWidth={1.6} /></div>}
+              />
               <ArrowRight className="absolute right-3 top-3 size-9 rounded-full bg-card/95 p-2 text-primary shadow-sm transition group-hover:translate-x-1" />
             </div>
 
