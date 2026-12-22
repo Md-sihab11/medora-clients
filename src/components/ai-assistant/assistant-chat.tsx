@@ -442,7 +442,7 @@ export function AssistantChat() {
                         <div className="flex items-start gap-3">
                           <div className="relative size-[68px] shrink-0 overflow-hidden rounded-lg bg-primary/10">
                             {doctor.avatarUrl ? (
-                              <Image src={doctor.avatarUrl} alt={doctor.name} fill unoptimized sizes="68px" className="object-cover" />
+                              <Image src={doctor.avatarUrl} alt={doctor.name} fill unoptimized sizes="68px" className="object-contain p-1" />
                             ) : (
                               <span className="flex h-full items-center justify-center text-sm font-extrabold text-primary">{initials(doctor.name)}</span>
                             )}
@@ -481,7 +481,7 @@ export function AssistantChat() {
                       <Link key={clinic.id} href={"/clinics/" + clinic.id} className="group flex min-w-0 gap-3 rounded-xl border border-border bg-card p-3 transition hover:border-primary/40 hover:shadow-md">
                         <div className="relative size-[68px] shrink-0 overflow-hidden rounded-lg bg-primary/10">
                           {clinic.logoUrl || clinic.coverImageUrl ? (
-                            <Image src={(clinic.logoUrl || clinic.coverImageUrl) as string} alt={clinic.name} fill unoptimized sizes="68px" className="object-cover" />
+                            <Image src={(clinic.logoUrl || clinic.coverImageUrl) as string} alt={clinic.name} fill unoptimized sizes="68px" className="object-contain p-1" />
                           ) : (
                             <span className="flex h-full items-center justify-center text-primary"><Building2 className="size-7" /></span>
                           )}
