@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import {
@@ -11,6 +10,7 @@ import {
 } from "lucide-react";
 import { serverGet } from "@/lib/server-api";
 import type { Clinic } from "@/lib/types";
+import { SafeMediaImage } from "@/components/shared/safe-media-image";
 
 export const metadata: Metadata = {
   title: "Clinics & Partner Centres",
@@ -70,33 +70,25 @@ async function ClinicCatalogue() {
           key={clinic.id}
           className="flex h-full flex-col rounded-2xl border border-border bg-card p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl hover:shadow-primary/5"
         >
-          {clinic.coverImageUrl ? (
-            <div className="relative -mx-6 -mt-6 mb-5 h-44 overflow-hidden">
-              <Image
-                src={clinic.coverImageUrl}
-                alt={clinic.name}
-                fill
-                unoptimized
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                className="object-cover"
-              />
-            </div>
-          ) : null}
+          <div className="relative -mx-6 -mt-6 mb-5 h-44 overflow-hidden bg-muted">
+            <SafeMediaImage
+              src={clinic.coverImageUrl || clinic.logoUrl}
+              alt={clinic.name}
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              className="object-contain p-2"
+              fallback={<div className="flex h-full items-center justify-center bg-primary/5 text-primary"><Building2 className="size-14" /></div>}
+            />
+          </div>
           <div className="flex items-start gap-3">
-            {clinic.logoUrl ? (
-              <Image
+            <div className="relative size-12 shrink-0 overflow-hidden rounded-xl bg-muted">
+              <SafeMediaImage
                 src={clinic.logoUrl}
                 alt={clinic.name + " logo"}
-                width={48}
-                height={48}
-                unoptimized
-                className="size-12 shrink-0 rounded-xl object-cover"
+                sizes="48px"
+                className="object-contain p-1"
+                fallback={<span className="flex h-full items-center justify-center text-primary"><Building2 className="size-6" /></span>}
               />
-            ) : (
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                <Building2 className="size-6" />
-              </span>
-            )}
+            </div>
             <div className="min-w-0">
               <h2 className="text-base font-bold text-foreground">
                 {clinic.name}
