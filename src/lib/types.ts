@@ -131,12 +131,12 @@ export type Medicine = {
 export type Prescription = {
   id: string;
   appointmentId: string;
-  doctorId: string;
-  patientId: string;
   diagnosisNotes: string;
   medicines: Medicine[];
   advice?: string;
   createdAt: string;
+  doctorId?: string;
+  patientId?: string;
   doctorName?: string;
   patientName?: string;
 };
