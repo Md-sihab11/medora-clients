@@ -1,7 +1,9 @@
 "use client";
 
+import { useQueries } from "@tanstack/react-query";
 import { CreditCard, Wallet } from "lucide-react";
 import { toast } from "sonner";
+import { api } from "@/lib/api";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { StatusBadge } from "@/components/dashboard/status-badge";
@@ -11,12 +13,16 @@ import { useMyAppointments } from "@/lib/hooks/appointments";
 import { useCheckout } from "@/lib/hooks/payments";
 import { useDoctors } from "@/lib/hooks/doctors";
 import { useDepartments } from "@/lib/hooks/admin";
+import type { AppointmentPaymentStatus } from "@/lib/types";
 
 function compactId(value: string) {
   return value.length > 14 ? `${value.slice(0, 8)}…${value.slice(-4)}` : value;
 }
 function formatDate(value: string) {
   return new Date(value).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+function formatMoney(amount: number, currency = "BDT") {
+  return new Intl.NumberFormat("en-BD", { style: "currency", currency: currency.toUpperCase(), maximumFractionDigits: 2 }).format(amount);
 }
 
 export default function PatientPaymentsPage() {
@@ -25,47 +31,91 @@ export default function PatientPaymentsPage() {
   const doctorsQuery = useDoctors({ limit: 50 });
   const departmentsQuery = useDepartments();
   const appointments = appointmentsQuery.data ?? [];
+
+  const paymentQueries = useQueries({
+    queries: appointments.map((appointment) => ({
+      queryKey: ["payments", "appointment", appointment.id],
+      queryFn: () => api.get<AppointmentPaymentStatus>(`/api/payments/appointment/${appointment.id}`),
+      retry: false,
+      refetchInterval: (query: { state: { data?: AppointmentPaymentStatus } }) => {
+        const status = query.state.data?.paymentStatus;
+        return status === "PAID" || status === "FAILED" ? false : 2500;
+      },
+    })),
+  });
+
   const doctors = new Map((doctorsQuery.data?.items ?? []).map((doctor) => [doctor.id, doctor]));
   const departments = new Map((departmentsQuery.data ?? []).map((department) => [department.id, department.name]));
-  const paid = appointments.filter((appointment) => appointment.paymentStatus === "PAID");
-  const outstanding = appointments.filter((appointment) => appointment.status === "BOOKED" && appointment.paymentStatus !== "PAID");
+  const paidCount = appointments.filter((appointment, index) =>
+    paymentQueries[index]?.data?.paymentStatus === "PAID" || appointment.paymentStatus === "PAID"
+  ).length;
+  const outstandingCount = appointments.filter((appointment, index) => {
+    const status = paymentQueries[index]?.data?.paymentStatus ?? appointment.paymentStatus;
+    return appointment.status === "BOOKED" && status !== "PAID";
+  }).length;
+
+  const paymentLoading = paymentQueries.some((query) => query.isLoading);
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Payments" description="Payment state is read from your real appointments. The backend does not currently expose a separate patient transaction-history endpoint." />
-      {appointmentsQuery.isLoading ? <p className="rounded-xl border border-border p-8 text-center text-sm text-muted-foreground">Loading appointment payment statuses…</p>
+      <PageHeader title="Payments" description="Each appointment's payment status and transaction metadata are read from the authenticated payment-status API. The backend does not expose a separate patient-wide ledger endpoint." />
+      {appointmentsQuery.isLoading ? <p className="rounded-xl border border-border p-8 text-center text-sm text-muted-foreground">Loading your appointments…</p>
       : appointmentsQuery.isError ? <p className="rounded-xl border border-destructive/30 p-8 text-center text-sm text-destructive">{appointmentsQuery.error.message}</p>
       : (
         <>
           <div className="grid gap-4 sm:grid-cols-2">
-            <StatCard label="Paid appointments" value={paid.length.toString()} icon={Wallet} />
-            <StatCard label="Outstanding appointments" value={outstanding.length.toString()} icon={CreditCard} />
+            <StatCard label="Paid appointments" value={paidCount.toString()} icon={Wallet} />
+            <StatCard label="Outstanding appointments" value={outstandingCount.toString()} icon={CreditCard} />
           </div>
           <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-            {appointments.length === 0 ? <p className="p-12 text-center text-sm text-muted-foreground">No appointments or payment statuses were returned by the backend.</p> : (
+            {appointments.length === 0 ? <p className="p-12 text-center text-sm text-muted-foreground">No appointment or payment records were returned by the backend.</p> : (
               <Table>
-                <TableHeader><TableRow><TableHead>Appointment</TableHead><TableHead>Doctor</TableHead><TableHead>Department</TableHead><TableHead>Appointment time</TableHead><TableHead>Fee</TableHead><TableHead>Payment status</TableHead><TableHead className="text-right">Action</TableHead></TableRow></TableHeader>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Appointment</TableHead><TableHead>Doctor</TableHead><TableHead>Department</TableHead><TableHead>Appointment time</TableHead><TableHead>Amount</TableHead><TableHead>Payment record</TableHead><TableHead>Action</TableHead>
+                  </TableRow>
+                </TableHeader>
                 <TableBody>
-                  {appointments.map((appointment) => {
+                  {appointments.map((appointment, index) => {
                     const doctor = doctors.get(appointment.doctorId);
-                    const canPay = appointment.status === "BOOKED" && appointment.paymentStatus !== "PAID";
-                    return <TableRow key={appointment.id}>
-                      <TableCell className="font-mono text-xs text-primary" title={appointment.id}>{compactId(appointment.id)}</TableCell>
-                      <TableCell className="text-sm font-semibold">{doctor?.name ?? compactId(appointment.doctorId)}</TableCell>
-                      <TableCell className="text-sm text-muted-foreground">{doctor ? departments.get(doctor.departmentId) ?? "Not available" : "Not available"}</TableCell>
-                      <TableCell className="text-xs text-muted-foreground">{formatDate(appointment.startAt)}</TableCell>
-                      <TableCell className="text-sm font-bold">৳ {appointment.consultationFee.toLocaleString()}</TableCell>
-                      <TableCell><StatusBadge status={appointment.paymentStatus} /></TableCell>
-                      <TableCell className="text-right">
-                        {canPay ? <Button size="sm" onClick={() => checkout.mutate(appointment.id, { onError: (error) => toast.error(error.message) })} disabled={checkout.isPending}>Pay now</Button> : <span className="text-xs text-muted-foreground">No action</span>}
-                      </TableCell>
-                    </TableRow>;
+                    const paymentQuery = paymentQueries[index];
+                    const detail = paymentQuery?.data;
+                    const status = detail?.paymentStatus === "NOT_STARTED"
+                      ? "NOT_INTEGRATED"
+                      : detail?.paymentStatus ?? appointment.paymentStatus;
+                    const canPay = appointment.status === "BOOKED" && status !== "PAID" && status !== "PENDING";
+                    const amount = detail?.payment?.amount ?? appointment.consultationFee;
+                    const currency = detail?.payment?.currency ?? "BDT";
+
+                    return (
+                      <TableRow key={appointment.id}>
+                        <TableCell className="font-mono text-xs text-primary" title={appointment.id}>{compactId(appointment.id)}</TableCell>
+                        <TableCell className="text-sm font-semibold">{doctor?.name ?? compactId(appointment.doctorId)}</TableCell>
+                        <TableCell className="text-sm text-muted-foreground">{doctor ? departments.get(doctor.departmentId) ?? "Not available" : "Not available"}</TableCell>
+                        <TableCell className="text-xs text-muted-foreground">{formatDate(appointment.startAt)}</TableCell>
+                        <TableCell className="text-sm font-bold">{formatMoney(amount, currency)}</TableCell>
+                        <TableCell>
+                          <div className="space-y-1">
+                            <StatusBadge status={status} />
+                            {detail?.payment?.paymentId ? <p className="font-mono text-[10px] text-muted-foreground">Ref: {compactId(detail.payment.paymentId)}</p> : null}
+                            {detail?.payment?.paidAt ? <p className="text-[10px] text-muted-foreground">Paid: {formatDate(detail.payment.paidAt)}</p> : null}
+                            {paymentQuery?.isError ? <p className="text-[10px] text-destructive">Payment detail unavailable</p> : null}
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          {canPay ? (
+                            <Button size="sm" onClick={() => checkout.mutate(appointment.id, { onError: (error) => toast.error(error.message) })} disabled={checkout.isPending}>Pay now</Button>
+                          ) : <span className="text-xs text-muted-foreground">{status === "PENDING" ? "Payment pending" : "No action"}</span>}
+                        </TableCell>
+                      </TableRow>
+                    );
                   })}
                 </TableBody>
               </Table>
             )}
           </section>
-          <p className="text-xs text-muted-foreground">The amount shown is the consultation fee returned by the appointment API. Stripe transaction IDs and a standalone patient payment ledger are not currently provided by the backend.</p>
+          {paymentLoading ? <p className="text-xs text-muted-foreground">Checking payment metadata with Medora…</p> : null}
+          <p className="text-xs text-muted-foreground">Paid amounts, payment references and paid timestamps are shown only when returned by the backend. The consultation fee is used as the displayed amount until a payment record exists.</p>
         </>
       )}
     </div>
