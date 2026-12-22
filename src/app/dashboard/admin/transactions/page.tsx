@@ -53,8 +53,8 @@ export default function AdminTransactionsPage() {
     <div className="space-y-6">
       <PageHeader title="Transactions" description="Payment records from the admin payments API. Payment status is confirmed by the Stripe webhook on the backend." />
       <div className="grid gap-4 sm:grid-cols-2">
-        <StatCard title="Successful payments loaded" value={succeeded.length.toString()} icon={Wallet} />
-        <StatCard title="Successful amount loaded" value={formatMoney(succeededAmount, succeeded[0]?.currency ?? "bdt")} icon={Wallet} />
+        <StatCard label="Successful payments loaded" value={succeeded.length.toString()} icon={Wallet} />
+        <StatCard label="Successful amount loaded" value={formatMoney(succeededAmount, succeeded[0]?.currency ?? "bdt")} icon={Wallet} />
       </div>
       <div className="flex flex-col gap-3 sm:flex-row">
         <Select items={STATUS_OPTIONS} value={status} onValueChange={(value) => setStatus(value as keyof typeof STATUS_OPTIONS)}>
