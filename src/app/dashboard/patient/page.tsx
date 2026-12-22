@@ -14,52 +14,17 @@ import {
   Search,
   Sparkles,
   Stethoscope,
-  Video,
 } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { StatusBadge } from "@/components/dashboard/status-badge";
 import { EmptyState } from "@/components/shared/empty-state";
-
-/**
- * Sample content used while the dashboard screens are being designed.
- * Phase 2 replaces these constants with live React Query hooks.
- */
-const SAMPLE_APPOINTMENTS = [
-  {
-    id: "APT-1042",
-    doctorName: "Dr. Farhana Rahman",
-    department: "Cardiology",
-    date: "2026-12-26",
-    time: "10:30 AM",
-    mode: "VIDEO",
-    status: "BOOKED",
-    fee: 800,
-    clinic: "Medora Heart Centre, Dhanmondi",
-  },
-  {
-    id: "APT-1039",
-    doctorName: "Dr. Kamrul Hasan",
-    department: "Neurology",
-    date: "2026-12-30",
-    time: "04:15 PM",
-    mode: "IN_PERSON",
-    status: "BOOKED",
-    fee: 1000,
-    clinic: "City Brain Clinic, Gulshan",
-  },
-  {
-    id: "APT-1021",
-    doctorName: "Dr. Sneha Das",
-    department: "Pediatrics",
-    date: "2026-12-12",
-    time: "11:00 AM",
-    mode: "VIDEO",
-    status: "COMPLETED",
-    fee: 600,
-    clinic: "Online consultation",
-  },
-];
+import { Skeleton } from "@/components/ui/skeleton";
+import { useMyAppointments } from "@/lib/hooks/appointments";
+import { useDoctors } from "@/lib/hooks/doctors";
+import { useMyPrescriptions } from "@/lib/hooks/practice";
+import { useAuth } from "@/lib/auth";
+import type { Appointment } from "@/lib/types";
 
 const QUICK_ACTIONS = [
   {
@@ -88,25 +53,184 @@ const QUICK_ACTIONS = [
   },
 ];
 
-function formatDate(value: string) {
-  return new Date(value).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+function formatDateTime(value: string) {
+  const date = new Date(value);
+  return {
+    date: date.toLocaleDateString("en-GB", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    }),
+    time: date.toLocaleTimeString("en-US", {
+      hour: "numeric",
+      minute: "2-digit",
+    }),
+  };
+}
+
+function greeting() {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
+}
+
+function StatRow({
+  appointments,
+  prescriptionCount,
+}: {
+  appointments: Appointment[];
+  prescriptionCount: number;
+}) {
+  const upcoming = appointments.filter((apt) => apt.status === "BOOKED");
+  const completed = appointments.filter((apt) => apt.status === "COMPLETED");
+  const spent = appointments
+    .filter((apt) => apt.paymentStatus === "PAID")
+    .reduce((total, apt) => total + (apt.consultationFee ?? 0), 0);
+
+  const next = upcoming
+    .slice()
+    .sort((a, b) => +new Date(a.startAt) - +new Date(b.startAt))[0];
+  const nextLabel = next
+    ? `${new Date(next.startAt).toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "short",
+      })}, ${formatDateTime(next.startAt).time}`
+    : "No visit booked yet";
+
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <StatCard
+        label="Upcoming visits"
+        value={upcoming.length}
+        hint={nextLabel}
+        icon={CalendarCheck2}
+      />
+      <StatCard
+        label="Completed"
+        value={completed.length}
+        hint="Consultations on record"
+        icon={FileText}
+      />
+      <StatCard
+        label="Prescriptions"
+        value={prescriptionCount}
+        hint={prescriptionCount ? "Download any time" : "Issued after a visit"}
+        icon={Pill}
+      />
+      <StatCard
+        label="Total paid"
+        value={`৳ ${spent.toLocaleString()}`}
+        hint="Confirmed by Stripe webhook"
+        icon={CreditCard}
+      />
+    </div>
+  );
+}
+
+function AppointmentList({
+  appointments,
+  doctorNames,
+}: {
+  appointments: Appointment[];
+  doctorNames: Map<string, string>;
+}) {
+  const sorted = appointments
+    .slice()
+    .sort((a, b) => +new Date(b.startAt) - +new Date(a.startAt));
+
+  if (sorted.length === 0) {
+    return (
+      <div className="px-5 py-10">
+        <EmptyState
+          icon={CalendarDays}
+          title="No appointments yet"
+          description="Find a verified specialist, pick a real slot and book — your visits will appear here."
+          action={{ label: "Browse specialists", href: "/doctors" }}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="divide-y divide-border">
+      {sorted.slice(0, 6).map((appointment) => {
+        const { date, time } = formatDateTime(appointment.startAt);
+        const doctorName =
+          doctorNames.get(appointment.doctorId) ?? "Medora specialist";
+
+        return (
+          <article
+            key={appointment.id}
+            className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="truncate text-sm font-bold text-foreground">
+                  {doctorName}
+                </h3>
+                <StatusBadge status={appointment.status} />
+                {appointment.paymentStatus !== "NOT_INTEGRATED" ? (
+                  <StatusBadge status={appointment.paymentStatus} />
+                ) : null}
+              </div>
+              <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                <span className="inline-flex items-center gap-1">
+                  <CalendarDays className="size-3.5" />
+                  {date}
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <Clock3 className="size-3.5" />
+                  {time}
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <MapPin className="size-3.5" />
+                  Clinic {appointment.clinicId.slice(-6).toUpperCase()}
+                </span>
+              </p>
+              {appointment.reason ? (
+                <p className="mt-1.5 truncate text-xs text-muted-foreground">
+                  Reason: {appointment.reason}
+                </p>
+              ) : null}
+            </div>
+
+            <div className="flex shrink-0 items-center gap-3">
+              <span className="text-sm font-extrabold text-foreground">
+                ৳ {(appointment.consultationFee ?? 0).toLocaleString()}
+              </span>
+              <Link
+                href="/dashboard/patient/appointments"
+                className="rounded-full bg-primary px-4 py-2 text-xs font-bold text-primary-foreground transition hover:bg-primary/90"
+              >
+                Manage
+              </Link>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  );
 }
 
 export default function PatientDashboardPage() {
-  const upcoming = SAMPLE_APPOINTMENTS.filter((apt) => apt.status === "BOOKED");
-  const completed = SAMPLE_APPOINTMENTS.filter(
-    (apt) => apt.status === "COMPLETED"
+  const { user } = useAuth();
+  const appointments = useMyAppointments();
+  const prescriptions = useMyPrescriptions();
+  const doctors = useDoctors({ limit: 50 });
+
+  const list = appointments.data ?? [];
+  const doctorNames = new Map(
+    (doctors.data?.items ?? []).map((doctor) => [doctor.id, doctor.name])
   );
+
+  const loading = appointments.isLoading;
 
   return (
     <div className="space-y-8">
       <PageHeader
-        title="Good morning, Nusrat"
-        description="Here is what your care calendar looks like this week."
+        title={`${greeting()}${user?.name ? `, ${user.name.split(" ")[0]}` : ""}`}
+        description="Here is what your care calendar looks like."
         actions={
           <>
             <Link
@@ -127,37 +251,20 @@ export default function PatientDashboardPage() {
         }
       />
 
-      {/* Stat row */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard
-          label="Upcoming visits"
-          value={upcoming.length}
-          hint="Next: 26 Dec, 10:30 AM"
-          icon={CalendarCheck2}
+      {loading ? (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, index) => (
+            <Skeleton key={index} className="h-36 rounded-2xl" />
+          ))}
+        </div>
+      ) : (
+        <StatRow
+          appointments={list}
+          prescriptionCount={prescriptions.data?.length ?? 0}
         />
-        <StatCard
-          label="Completed"
-          value={completed.length + 4}
-          hint="Consultations on record"
-          icon={FileText}
-        />
-        <StatCard
-          label="Prescriptions"
-          value={3}
-          hint="2 active, 1 archived"
-          icon={Pill}
-        />
-        <StatCard
-          label="Spent this year"
-          value="৳ 7,400"
-          hint="Across 9 appointments"
-          icon={CreditCard}
-          trend={{ value: "12% less than last year", direction: "down" }}
-        />
-      </div>
+      )}
 
       <div className="grid gap-6 xl:grid-cols-[1.6fr_1fr]">
-        {/* Appointments */}
         <section className="rounded-2xl border border-border bg-card shadow-sm">
           <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
             <div>
@@ -177,70 +284,17 @@ export default function PatientDashboardPage() {
             </Link>
           </div>
 
-          <div className="divide-y divide-border">
-            {SAMPLE_APPOINTMENTS.map((appointment) => (
-              <article
-                key={appointment.id}
-                className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
-              >
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="truncate text-sm font-bold text-foreground">
-                      {appointment.doctorName}
-                    </h3>
-                    <StatusBadge status={appointment.status} />
-                  </div>
-                  <p className="mt-1 text-xs font-semibold text-primary">
-                    {appointment.department}
-                  </p>
-                  <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                    <span className="inline-flex items-center gap-1">
-                      <CalendarDays className="size-3.5" />
-                      {formatDate(appointment.date)}
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <Clock3 className="size-3.5" />
-                      {appointment.time}
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      {appointment.mode === "VIDEO" ? (
-                        <Video className="size-3.5" />
-                      ) : (
-                        <MapPin className="size-3.5" />
-                      )}
-                      {appointment.mode === "VIDEO"
-                        ? "Video call"
-                        : appointment.clinic}
-                    </span>
-                  </p>
-                </div>
-
-                <div className="flex shrink-0 items-center gap-3">
-                  <span className="text-sm font-extrabold text-foreground">
-                    ৳ {appointment.fee.toLocaleString()}
-                  </span>
-                  {appointment.status === "BOOKED" ? (
-                    <Link
-                      href="/dashboard/patient/appointments"
-                      className="rounded-full bg-primary px-4 py-2 text-xs font-bold text-primary-foreground transition hover:bg-primary/90"
-                    >
-                      Manage
-                    </Link>
-                  ) : (
-                    <Link
-                      href="/dashboard/patient/payments"
-                      className="rounded-full border border-border px-4 py-2 text-xs font-bold text-foreground transition hover:border-primary/40"
-                    >
-                      Receipt
-                    </Link>
-                  )}
-                </div>
-              </article>
-            ))}
-          </div>
+          {loading ? (
+            <div className="space-y-3 p-5">
+              {Array.from({ length: 3 }).map((_, index) => (
+                <Skeleton key={index} className="h-16 rounded-xl" />
+              ))}
+            </div>
+          ) : (
+            <AppointmentList appointments={list} doctorNames={doctorNames} />
+          )}
         </section>
 
-        {/* Right rail */}
         <div className="space-y-6">
           <section className="rounded-2xl border border-primary/20 bg-primary/5 p-5">
             <span className="flex size-10 items-center justify-center rounded-xl bg-primary/15 text-primary">
@@ -296,19 +350,6 @@ export default function PatientDashboardPage() {
           </section>
         </div>
       </div>
-
-      {/* Empty-state preview for a brand new account */}
-      <section>
-        <h2 className="mb-3 text-sm font-extrabold uppercase tracking-wider text-muted-foreground">
-          First visit?
-        </h2>
-        <EmptyState
-          icon={Stethoscope}
-          title="No prescriptions yet"
-          description="Once a consultation is completed, the specialist's prescription and instructions appear here — downloadable and permanently attached to your record."
-          action={{ label: "Browse specialists", href: "/doctors" }}
-        />
-      </section>
     </div>
   );
 }
