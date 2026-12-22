@@ -74,7 +74,7 @@ export function ContactForm() {
         <div className="rounded-xl border border-primary/20 bg-primary/5 p-4">
           <p className="text-sm font-bold text-foreground">Your ticket was submitted.</p>
           <p className="mt-1 text-xs leading-5 text-muted-foreground">The saved request is linked to your account. You can view its current status and any reply in your support dashboard.</p>
-          <Button asChild size="sm" variant="outline" className="mt-3"><Link href="/dashboard/patient/tickets">View my tickets</Link></Button>
+          <Button asChild size="sm" variant="outline" className="mt-3"><Link href={user.role === "DOCTOR" ? "/dashboard/operator/tickets" : "/dashboard/patient/tickets"}>View my tickets</Link></Button>
         </div>
       ) : null}
 
