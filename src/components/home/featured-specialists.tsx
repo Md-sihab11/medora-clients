@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Stethoscope } from "lucide-react";
 import { serverGet } from "@/lib/server-api";
-import type { Department, Doctor, DoctorReviews } from "@/lib/types";
+import type { Clinic, Department, Doctor, DoctorReviews } from "@/lib/types";
 import {
   DoctorCard,
   DoctorCardSkeleton,
@@ -14,12 +14,15 @@ type FeaturedDoctor = {
   doctor: Doctor;
   departmentName?: string;
   rating?: { average: number; count: number };
+  clinicName?: string;
+  clinicCity?: string;
 };
 
 async function loadFeatured(): Promise<FeaturedDoctor[]> {
-  const [doctorsResult, departmentsResult] = await Promise.all([
+  const [doctorsResult, departmentsResult, clinicsResult] = await Promise.all([
     serverGet<Doctor[]>("/api/doctors?limit=12&sort=newest"),
     serverGet<Department[]>("/api/departments"),
+    serverGet<Clinic[]>("/api/clinics"),
   ]);
 
   const doctors = doctorsResult.data ?? [];
@@ -28,6 +31,9 @@ async function loadFeatured(): Promise<FeaturedDoctor[]> {
       department.id,
       department.name,
     ])
+  );
+  const clinicById = new Map(
+    (clinicsResult.data ?? []).map((clinic) => [clinic.id, clinic])
   );
 
   // Ratings come from a per-doctor endpoint, so resolve them in parallel.
@@ -38,11 +44,18 @@ async function loadFeatured(): Promise<FeaturedDoctor[]> {
   );
 
   return doctors
-    .map((doctor, index) => ({
-      doctor,
-      departmentName: departmentNameById.get(doctor.departmentId),
-      rating: ratings[index].data?.rating,
-    }))
+    .map((doctor, index) => {
+      const clinic = doctor.clinicIds
+        .map((clinicId) => clinicById.get(clinicId))
+        .find(Boolean);
+      return {
+        doctor,
+        departmentName: departmentNameById.get(doctor.departmentId),
+        rating: ratings[index].data?.rating,
+        clinicName: clinic?.name,
+        clinicCity: clinic?.city,
+      };
+    })
     .sort((a, b) => {
       const aCount = a.rating?.count ?? 0;
       const bCount = b.rating?.count ?? 0;
@@ -116,11 +129,13 @@ async function FeaturedSpecialists() {
       </div>
 
       <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {featured.map(({ doctor, departmentName, rating }) => (
+        {featured.map(({ doctor, departmentName, rating, clinicName, clinicCity }) => (
           <DoctorCard
             key={doctor.id}
             doctor={doctor}
             departmentName={departmentName}
+            clinicName={clinicName}
+            clinicCity={clinicCity}
             rating={rating}
           />
         ))}
