@@ -160,12 +160,6 @@ export type Prescription = {
   patientName?: string;
 };
 
-export type CreatedPrescription = {
-  id: string;
-  appointmentId: string;
-  createdAt: string;
-};
-
 export type TicketCategory = "GENERAL" | "BILLING" | "APPOINTMENT" | "TECHNICAL" | "OTHER";
 export type TicketStatus = "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED";
 
