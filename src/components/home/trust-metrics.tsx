@@ -66,14 +66,20 @@ export async function TrustMetrics() {
   });
 
   reviews.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  const averageRating = reviewCount > 0 ? (weightedRatingTotal / reviewCount).toFixed(1) : "—";
-  const doctorCount = doctorsResult.meta?.total ?? doctors.length;
+  const reviewRequestFailed = reviewResults.some((result) => result.error);
+  const averageRating =
+    !doctorsResult.error && !reviewRequestFailed && reviewCount > 0
+      ? (weightedRatingTotal / reviewCount).toFixed(1)
+      : "—";
+  const doctorCount = doctorsResult.error
+    ? null
+    : doctorsResult.meta?.total ?? doctors.length;
 
   const metrics: Metric[] = [
-    { value: doctorCount.toLocaleString(), label: "Approved specialists", icon: Stethoscope },
-    { value: departments.length.toLocaleString(), label: "Active departments", icon: BadgeCheck },
-    { value: clinics.length.toLocaleString(), label: "Active clinics", icon: Building2 },
-    { value: reviewCount > 0 ? averageRating : "—", label: "Average patient rating", icon: Star },
+    { value: doctorCount === null ? "—" : doctorCount.toLocaleString(), label: "Approved specialists", icon: Stethoscope },
+    { value: departmentsResult.error ? "—" : departments.length.toLocaleString(), label: "Active departments", icon: BadgeCheck },
+    { value: clinicsResult.error ? "—" : clinics.length.toLocaleString(), label: "Active clinics", icon: Building2 },
+    { value: averageRating, label: "Average patient rating", icon: Star },
   ];
 
   return (
