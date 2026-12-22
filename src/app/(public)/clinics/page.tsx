@@ -122,10 +122,10 @@ async function ClinicCatalogue() {
             </p>
           ) : null}
 
-          <div className="mt-5 flex items-center justify-between gap-3 border-t border-border pt-4">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
             {clinic.phone ? (
               <a
-                href={`tel:${clinic.phone}`}
+                href={"tel:" + clinic.phone}
                 className="flex items-center gap-1.5 text-xs font-bold text-foreground transition hover:text-primary"
               >
                 <Phone className="size-3.5 text-primary" />
@@ -136,14 +136,21 @@ async function ClinicCatalogue() {
                 Phone not provided
               </span>
             )}
-
-            <Link
-              href={`/doctors?clinicId=${clinic.id}`}
-              className="inline-flex items-center gap-1 rounded-full bg-primary px-4 py-2 text-xs font-bold text-primary-foreground transition hover:bg-primary/90"
-            >
-              <Stethoscope className="size-3.5" />
-              Specialists
-            </Link>
+            <div className="flex items-center gap-2">
+              <Link
+                href={"/clinics/" + clinic.id}
+                className="inline-flex items-center gap-1 rounded-full border border-border px-3 py-2 text-xs font-bold text-foreground transition hover:border-primary/40 hover:text-primary"
+              >
+                Details
+              </Link>
+              <Link
+                href={"/doctors?clinicId=" + clinic.id}
+                className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-2 text-xs font-bold text-primary-foreground transition hover:bg-primary/90"
+              >
+                <Stethoscope className="size-3.5" />
+                Specialists
+              </Link>
+            </div>
           </div>
         </article>
       ))}
