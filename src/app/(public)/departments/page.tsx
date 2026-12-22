@@ -87,7 +87,7 @@ async function DepartmentCatalogue() {
         return (
           <Link
             key={department.id}
-            href={`/doctors?departmentId=${department.id}`}
+            href={`/departments/${department.id}`}
             className="group flex h-full flex-col rounded-2xl border border-border bg-card p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl hover:shadow-primary/5"
           >
             <div className="relative h-44 overflow-hidden rounded-xl bg-muted">
