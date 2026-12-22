@@ -146,16 +146,41 @@ export type TicketStatus = "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED";
 
 export type SupportTicket = {
   id: string;
+  userId: string;
   subject: string;
   category: TicketCategory;
   status: TicketStatus;
   message: string;
-  adminReply?: string | null;
-  createdBy: string;
-  requesterName?: string;
-  requesterRole?: string;
+  appointmentId: string | null;
+  adminReply: string | null;
+  repliedAt: string | null;
   createdAt: string;
   updatedAt: string;
+};
+
+export type AdminAppointment = {
+  id: string;
+  patientId: string;
+  doctorId: string;
+  slotId: string;
+  clinicId: string;
+  startAt: string;
+  endAt: string;
+  status: AppointmentStatus;
+  paymentStatus: PaymentStatus;
+  createdAt: string;
+};
+
+export type AdminPayment = {
+  id: string;
+  appointmentId: string;
+  patientId: string;
+  amount: number;
+  currency: string;
+  status: "PENDING" | "SUCCEEDED" | "FAILED";
+  createdAt: string;
+  updatedAt: string;
+  paidAt: string | null;
 };
 
 /** Admin directory entry (GET /api/admin/users). */
@@ -185,6 +210,7 @@ export type DoctorApplication = {
   licenseNumber: string;
   verificationStatus: VerificationStatus;
   verificationNote?: string | null;
+  avatarUrl?: string | null;
   createdAt: string;
 };
 
