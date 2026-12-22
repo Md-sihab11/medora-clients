@@ -2,6 +2,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import type { Prescription } from "@/lib/types";
 
+export type CreatedAvailabilitySlot = {
+  id: string;
+  startAt: string;
+  endAt: string;
+  status: "AVAILABLE" | "BOOKED";
+};
+
 export type MyAvailabilitySlot = {
   id: string;
   clinicId: string;
@@ -125,7 +132,7 @@ export function useCreatePrescription() {
 
   return useMutation({
     mutationFn: (input: CreatePrescriptionInput) =>
-      api.post<Prescription>("/api/prescriptions", input),
+      api.post<CreatedPrescription>("/api/prescriptions", input),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: practiceKeys.prescriptions() });
       await queryClient.invalidateQueries({ queryKey: ["appointments"] });
