@@ -37,8 +37,8 @@ async function ClinicCatalogue() {
           No partner clinics published yet
         </h2>
         <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground">
-          Our partnerships team is onboarding private clinics and diagnostic
-          centres. Meanwhile, you can still browse specialists by department.
+          The Medora backend currently has no active clinic records. You can
+          still browse approved specialists by department.
         </p>
         <Link
           href="/departments"
@@ -164,8 +164,8 @@ export default function ClinicsPage() {
             Clinics & diagnostic centres
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-8 text-muted-foreground">
-            Every clinic below hosts verified Medora specialists. Filter the
-            specialist catalogue by a clinic to see who is practising there.
+            Browse active clinics currently published in Medora. Open a clinic
+            to filter the live specialist directory by its location.
           </p>
         </div>
       </section>
