@@ -5,7 +5,7 @@ import type { Clinic, Department, Doctor, DoctorReviews } from "@/lib/types";
 import { FeaturedSpecialistsCarousel, type FeaturedSpecialistCard } from "@/components/home/featured-specialists-carousel";
 import { SectionHeading } from "@/components/shared/section-heading";
 
-const FEATURED_COUNT = 12;
+const FEATURED_COUNT = 6;
 const DOCTOR_FETCH_LIMIT = 12;
 
 type FeaturedDoctor = FeaturedSpecialistCard;
