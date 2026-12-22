@@ -35,9 +35,13 @@ export function FeaturedSpecialistsCarousel({
   function move(direction: -1 | 1) {
     const track = trackRef.current;
     if (!track) return;
+
     const card = track.querySelector<HTMLElement>("[data-specialist-card]");
-    const distance = (card?.offsetWidth ?? track.clientWidth / 3) + 16;
-    track.scrollBy({ left: distance * direction, behavior: "smooth" });
+    const gap = Number.parseFloat(window.getComputedStyle(track).columnGap) || 16;
+    const distance = (card?.getBoundingClientRect().width ?? track.clientWidth / 4) + gap;
+
+    // Keep four cards visible on desktop and advance by the two queued cards.
+    track.scrollBy({ left: distance * 2 * direction, behavior: "smooth" });
   }
 
   return (
@@ -69,7 +73,7 @@ export function FeaturedSpecialistsCarousel({
           <article
             key={doctor.id}
             data-specialist-card
-            className="flex min-w-0 basis-[88%] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lg sm:basis-[calc((100%-1rem)/2)] lg:basis-[calc((100%-2rem)/3)] xl:basis-[calc((100%-5rem)/6)]"
+            className="flex min-w-0 basis-[88%] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lg sm:basis-[calc((100%-1rem)/2)] lg:basis-[calc((100%-2rem)/3)] xl:basis-[calc((100%-3rem)/4)]"
           >
             <Link href={"/doctors/" + doctor.id} className="group flex h-full flex-col">
               <div className="relative h-36 overflow-hidden bg-muted sm:h-40">
