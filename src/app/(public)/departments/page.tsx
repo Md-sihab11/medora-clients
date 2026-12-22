@@ -46,7 +46,7 @@ async function DepartmentCatalogue() {
   const visible = (result.data ?? []).filter((department) => department.isActive);
 
   const counts = await Promise.all(
-    departments.length > 0
+    visible.length > 0
       ? visible.map((department) =>
           serverGet<unknown[]>(`/api/doctors?departmentId=${department.id}&limit=1`)
         )
