@@ -4,11 +4,11 @@ import type { ApiEnvelope, PaginationMeta } from "@/lib/api";
  * Server Component data access.
  *
  * Runs inside the Next.js server, so it must use an absolute URL pointing at
- * the backend (`API_URL`). Failures never crash a page: sections render their
+ * the backend (`MEDORA_API_BASE_URL`, with `API_URL` as a local/legacy fallback). Failures never crash a page: sections render their
  * own empty/loading state instead.
  */
 
-const API_URL = process.env.API_URL ?? "http://localhost:5000";
+const API_URL = process.env.MEDORA_API_BASE_URL ?? process.env.API_URL ?? "http://localhost:5000";
 
 export type ServerResult<T> = {
   data: T | null;
