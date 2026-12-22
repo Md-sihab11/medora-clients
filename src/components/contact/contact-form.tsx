@@ -30,7 +30,7 @@ export function ContactForm() {
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (subject.trim().length < 3 || message.trim().length < 10) {
+    if (subject.trim().length < 5 || message.trim().length < 10) {
       toast.error("Add a subject and at least 10 characters of detail.");
       return;
     }
@@ -83,7 +83,7 @@ export function ContactForm() {
           Signed in as <strong className="text-foreground">{user.name ?? user.email ?? user.role}</strong>. Your account details will be attached automatically.
         </div>
         <label className="block space-y-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">Subject
-          <Input required minLength={3} maxLength={160} value={subject} onChange={(event) => setSubject(event.target.value)} placeholder="What do you need help with?" className="mt-1 normal-case tracking-normal" />
+          <Input required minLength={5} maxLength={120} value={subject} onChange={(event) => setSubject(event.target.value)} placeholder="What do you need help with?" className="mt-1 normal-case tracking-normal" />
         </label>
         <label className="block space-y-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">Category
           <Select value={category} onValueChange={(value) => setCategory(value as TicketCategory)}>
@@ -92,7 +92,7 @@ export function ContactForm() {
           </Select>
         </label>
         <label className="block space-y-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">Message
-          <Textarea required minLength={10} maxLength={4000} rows={6} value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Describe the issue. Include an appointment ID if relevant." className="mt-1 resize-y normal-case tracking-normal" />
+          <Textarea required minLength={10} maxLength={3000} rows={6} value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Describe the issue. Include an appointment ID if relevant." className="mt-1 resize-y normal-case tracking-normal" />
         </label>
 
         <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
