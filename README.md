@@ -128,8 +128,8 @@ These are tracked in the backend repo; the UI degrades gracefully until they lan
 
 | Gap | Current UI behaviour |
 |---|---|
-| `GET /api/doctors/:id` | Doctor profile falls back to list data |
-| Patient names in `GET /api/appointments/me` (doctor view) | Shows placeholder labels |
+| `GET /api/doctors/:id` | Doctor profiles are found from the public list (first 50 results) until a detail endpoint is added |
+| Patient details in `GET /api/appointments/me` | Backend now returns a nested `patient` object with name and avatar; dashboard screens still need to consume it |
 | `/api/analytics/operator` is admin-only | Non-admins see an "admin only" notice |
 | Google OAuth | Button shows a "coming soon" toast |
 | No `GET /api/payments/me` | Patient history derived from appointments |
