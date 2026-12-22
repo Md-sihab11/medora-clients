@@ -79,7 +79,7 @@ export async function TrustMetrics() {
     { value: doctorCount === null ? "—" : doctorCount.toLocaleString(), label: "Approved specialists", icon: Stethoscope },
     { value: departmentsResult.error ? "—" : departments.length.toLocaleString(), label: "Active departments", icon: BadgeCheck },
     { value: clinicsResult.error ? "—" : clinics.length.toLocaleString(), label: "Active clinics", icon: Building2 },
-    { value: averageRating, label: "Average patient rating", icon: Star },
+    { value: averageRating, label: "Avg. rating (loaded doctors)", icon: Star },
   ];
 
   return (
