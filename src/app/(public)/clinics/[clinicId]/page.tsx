@@ -4,6 +4,7 @@ import Link from "next/link";
 import {
   ArrowLeft,
   ArrowRight,
+  ArrowUpRight,
   Building2,
   MapPin,
   Phone,
@@ -130,7 +131,7 @@ export default async function ClinicDetailsPage({
                 <p className="mt-3 line-clamp-2 text-xs leading-5 text-muted-foreground">{doctor.qualifications.join(" · ")}</p>
                 <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
                   <span className="text-sm font-extrabold text-primary">{formatFee(doctor.consultationFee)}</span>
-                  <span className="inline-flex items-center gap-1 text-xs font-bold text-primary">View profile <ArrowUpRightIcon /></span>
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-primary">View profile <ArrowUpRight className="size-3.5" /></span>
                 </div>
               </Link>
             ))}
@@ -141,6 +142,3 @@ export default async function ClinicDetailsPage({
   );
 }
 
-function ArrowUpRightIcon() {
-  return <ArrowRight className="size-3.5" />;
-}
