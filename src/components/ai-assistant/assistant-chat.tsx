@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -18,6 +17,7 @@ import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SafeMediaImage } from "@/components/shared/safe-media-image";
 import type { Clinic, Department, Doctor } from "@/lib/types";
 
 type TriageResult = {
@@ -478,11 +478,13 @@ export function AssistantChat() {
                       <Link key={doctor.id} href={"/doctors/" + doctor.id} className="group overflow-hidden rounded-xl border border-border bg-card p-3 transition hover:border-primary/40 hover:shadow-md">
                         <div className="flex items-start gap-3">
                           <div className="relative size-[68px] shrink-0 overflow-hidden rounded-lg bg-primary/10">
-                            {doctor.avatarUrl ? (
-                              <Image src={doctor.avatarUrl} alt={doctor.name} fill unoptimized sizes="68px" className="object-contain p-1" />
-                            ) : (
-                              <span className="flex h-full items-center justify-center text-sm font-extrabold text-primary">{initials(doctor.name)}</span>
-                            )}
+                            <SafeMediaImage
+                              src={doctor.avatarUrl}
+                              alt={doctor.name}
+                              sizes="68px"
+                              className="object-contain p-1"
+                              fallback={<span className="flex h-full items-center justify-center text-sm font-extrabold text-primary">{initials(doctor.name)}</span>}
+                            />
                           </div>
                           <div className="min-w-0 flex-1">
                             <h3 className="truncate text-sm font-bold text-foreground group-hover:text-primary">{doctor.name}</h3>
@@ -517,11 +519,13 @@ export function AssistantChat() {
                     {message.clinics.map((clinic) => (
                       <Link key={clinic.id} href={"/clinics/" + clinic.id} className="group flex min-w-0 gap-3 rounded-xl border border-border bg-card p-3 transition hover:border-primary/40 hover:shadow-md">
                         <div className="relative size-[68px] shrink-0 overflow-hidden rounded-lg bg-primary/10">
-                          {clinic.logoUrl || clinic.coverImageUrl ? (
-                            <Image src={(clinic.logoUrl || clinic.coverImageUrl) as string} alt={clinic.name} fill unoptimized sizes="68px" className="object-contain p-1" />
-                          ) : (
-                            <span className="flex h-full items-center justify-center text-primary"><Building2 className="size-7" /></span>
-                          )}
+                          <SafeMediaImage
+                            src={clinic.logoUrl || clinic.coverImageUrl}
+                            alt={clinic.name}
+                            sizes="68px"
+                            className="object-contain p-1"
+                            fallback={<span className="flex h-full items-center justify-center text-primary"><Building2 className="size-7" /></span>}
+                          />
                         </div>
                         <div className="min-w-0 flex-1">
                           <h3 className="line-clamp-2 text-sm font-bold text-foreground group-hover:text-primary">{clinic.name}</h3>
