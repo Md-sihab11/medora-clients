@@ -2,22 +2,13 @@ import Link from "next/link";
 import { ArrowRight, Stethoscope } from "lucide-react";
 import { serverGet } from "@/lib/server-api";
 import type { Clinic, Department, Doctor, DoctorReviews } from "@/lib/types";
-import {
-  DoctorCard,
-  DoctorCardSkeleton,
-} from "@/components/doctors/doctor-card";
+import { FeaturedSpecialistsCarousel, type FeaturedSpecialistCard } from "@/components/home/featured-specialists-carousel";
 import { SectionHeading } from "@/components/shared/section-heading";
 
 const FEATURED_COUNT = 6;
-const DOCTOR_FETCH_LIMIT = 50;
+const DOCTOR_FETCH_LIMIT = 12;
 
-type FeaturedDoctor = {
-  doctor: Doctor;
-  departmentName?: string;
-  rating?: { average: number; count: number };
-  clinicName?: string;
-  clinicCity?: string;
-};
+type FeaturedDoctor = FeaturedSpecialistCard;
 
 type FeaturedResult = {
   doctors: FeaturedDoctor[];
@@ -145,18 +136,7 @@ async function FeaturedSpecialists() {
         </Link>
       </div>
 
-      <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {featured.map(({ doctor, departmentName, rating, clinicName, clinicCity }) => (
-          <DoctorCard
-            key={doctor.id}
-            doctor={doctor}
-            departmentName={departmentName}
-            clinicName={clinicName}
-            clinicCity={clinicCity}
-            rating={rating}
-          />
-        ))}
-      </div>
+      <FeaturedSpecialistsCarousel specialists={featured} />
     </section>
   );
 }
@@ -165,9 +145,9 @@ export function FeaturedSpecialistsFallback() {
   return (
     <section className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20">
       <div className="h-10 w-72 rounded-lg bg-muted" />
-      <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-10 flex gap-4 overflow-hidden">
         {Array.from({ length: 6 }).map((_, index) => (
-          <DoctorCardSkeleton key={index} />
+          <div key={index} className="h-72 min-w-[220px] flex-1 animate-pulse rounded-2xl border border-border bg-card" />
         ))}
       </div>
     </section>
