@@ -27,6 +27,18 @@ async function ClinicCatalogue() {
   const result = await serverGet<ClinicWithImages[]>("/api/clinics");
   const clinics = (result.data ?? []).filter((clinic) => clinic.isActive);
 
+  if (result.error) {
+    return (
+      <div className="rounded-2xl border border-destructive/30 bg-card p-8 text-center">
+        <Building2 className="mx-auto size-8 text-destructive" />
+        <h2 className="mt-3 font-bold text-foreground">Clinic records could not be loaded</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          The Medora backend could not return the clinic directory. Please refresh and try again.
+        </p>
+      </div>
+    );
+  }
+
   if (clinics.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-border bg-card p-12 text-center">
