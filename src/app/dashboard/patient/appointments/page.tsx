@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useMyAppointments, useUpdateAppointmentStatus } from "@/lib/hooks/appointments";
 import { useDoctors } from "@/lib/hooks/doctors";
+import { useCheckout } from "@/lib/hooks/payments";
 import { api } from "@/lib/api";
 import type { Appointment, Clinic, Department } from "@/lib/types";
 
@@ -82,6 +83,7 @@ export default function PatientAppointmentsPage() {
     queryFn: () => api.get<Clinic[]>("/api/clinics"),
   });
   const updateStatus = useUpdateAppointmentStatus();
+  const checkout = useCheckout();
 
   const appointments = appointmentsQuery.data ?? [];
   const doctors = doctorsQuery.data?.items ?? [];
@@ -278,6 +280,21 @@ export default function PatientAppointmentsPage() {
                           <span className="text-sm font-extrabold text-foreground">
                             {formatFee(appointment.consultationFee)}
                           </span>
+                          {appointment.status === "BOOKED" &&
+                          (appointment.paymentStatus === "NOT_INTEGRATED" ||
+                            appointment.paymentStatus === "FAILED") ? (
+                            <Button
+                              size="sm"
+                              onClick={() =>
+                                checkout.mutate(appointment.id, {
+                                  onError: (error) => toast.error(error.message),
+                                })
+                              }
+                              disabled={checkout.isPending}
+                            >
+                              {checkout.isPending ? "Opening..." : "Pay now"}
+                            </Button>
+                          ) : null}
                           {appointment.status === "BOOKED" ? (
                             <Button
                               size="sm"
