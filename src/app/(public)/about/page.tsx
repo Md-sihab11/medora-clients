@@ -17,7 +17,7 @@ import {
 export const metadata: Metadata = {
   title: "About Us",
   description:
-    "Medora's vision, mission, clinical standards and the advisory team behind our verified specialist network.",
+    "Medora's healthcare platform, published specialist directory and clinical workflow.",
 };
 
 const PRINCIPLES = [
