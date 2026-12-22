@@ -37,7 +37,7 @@ export default function PatientTicketsPage() {
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (subject.trim().length < 3 || message.trim().length < 10) {
+    if (subject.trim().length < 5 || message.trim().length < 10) {
       toast.error("Add a subject and a little more detail");
       return;
     }
@@ -62,14 +62,14 @@ export default function PatientTicketsPage() {
 
       {formOpen ? <form onSubmit={submit} className="space-y-4 rounded-2xl border border-primary/20 bg-card p-5">
         <div className="flex items-center justify-between gap-3"><h2 className="font-bold">Create support ticket</h2><Button type="button" variant="ghost" size="icon" onClick={() => setFormOpen(false)}><X /></Button></div>
-        <label className="block space-y-1.5 text-xs font-semibold">Subject<Input required minLength={3} maxLength={160} value={subject} onChange={(event) => setSubject(event.target.value)} placeholder="What do you need help with?" /></label>
+        <label className="block space-y-1.5 text-xs font-semibold">Subject<Input required minLength={5} maxLength={120} value={subject} onChange={(event) => setSubject(event.target.value)} placeholder="What do you need help with?" /></label>
         <label className="block space-y-1.5 text-xs font-semibold">Category
           <Select value={category} onValueChange={(value) => setCategory(value as TicketCategory)}>
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>{Object.entries(CATEGORIES).map(([value, label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}</SelectContent>
           </Select>
         </label>
-        <label className="block space-y-1.5 text-xs font-semibold">Message<Textarea required minLength={10} maxLength={4000} rows={5} value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Describe the issue in detail…" /></label>
+        <label className="block space-y-1.5 text-xs font-semibold">Message<Textarea required minLength={10} maxLength={3000} rows={5} value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Describe the issue in detail…" /></label>
         <div className="flex justify-end gap-2"><Button type="button" variant="outline" onClick={() => setFormOpen(false)}>Cancel</Button><Button type="submit" disabled={createMutation.isPending}><Send /> {createMutation.isPending ? "Submitting…" : "Submit ticket"}</Button></div>
       </form> : null}
 
