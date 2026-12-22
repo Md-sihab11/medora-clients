@@ -45,8 +45,10 @@ export function PaymentStatusReturn({ mode }: Props) {
   const paymentQuery = useQuery({
     queryKey: ["payments", "return-status", appointmentId],
     enabled: Boolean(appointmentId),
-    queryFn: () =>
-      api.get<PaymentStatusResponse>(`/api/payments/appointment/${appointmentId}`),
+    queryFn: () => {
+      if (!appointmentId) throw new Error("Appointment reference is missing.");
+      return api.get<PaymentStatusResponse>(`/api/payments/appointment/${appointmentId}`);
+    },
     retry: false,
     refetchInterval: (query) => {
       const status = query.state.data?.paymentStatus;
