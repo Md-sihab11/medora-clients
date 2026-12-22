@@ -21,6 +21,7 @@ const QUICK_ACTIONS = [
   { href: "/dashboard/operator/schedule", icon: CalendarClock, title: "Manage availability", description: "Create or remove future appointment slots." },
   { href: "/dashboard/operator/prescriptions", icon: ClipboardList, title: "Write a prescription", description: "Create a prescription for a completed appointment." },
   { href: "/dashboard/operator/patients", icon: Users, title: "Patient queue", description: "Review appointments and update their status." },
+  { href: "/dashboard/operator/tickets", icon: Users, title: "Support tickets", description: "Review your saved requests and administrator replies." },
 ];
 
 export default function OperatorDashboardPage() {
