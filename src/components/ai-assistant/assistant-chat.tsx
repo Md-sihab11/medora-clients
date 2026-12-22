@@ -91,7 +91,11 @@ function findDepartment(text: string, departments: Department[]) {
     if (name && query.includes(name)) return true;
     if (slug && query.includes(slug.replace(/-/g, " "))) return true;
     const alias = DEPARTMENT_ALIASES.find((item) =>
-      item.terms.some((term) => query.includes(term)) && item.matches.test(department.name + " " + department.slug)
+      item.terms.some((term) =>
+        term.includes(" ")
+          ? query.includes(term)
+          : new RegExp("\\b" + term + "\\b", "i").test(query)
+      ) && item.matches.test(department.name + " " + department.slug)
     );
     return Boolean(alias);
   }) ?? null;
@@ -341,7 +345,7 @@ export function AssistantChat() {
       }
 
       if (wantsDoctor || /\b(dr\.?|doctor name)\b/i.test(query)) {
-        const doctorName = query.match(/\bdr\.?\s+([a-z][a-z\s.-]{1,50})/i)?.[1]?.trim();
+        const doctorName = query.match(/\bdr\.?\s+(.+?)(?=\s+(?:in|near|under|below|less|up to)\b|$)/i)?.[1]?.trim();
         const doctors = await searchDirectoryDoctors(city, maxFee, doctorName);
         const clinics = clinicsForDoctors(doctors, city);
         appendAssistant({
