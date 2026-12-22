@@ -333,6 +333,10 @@ export default async function DoctorProfilePage({
               doctorId={doctor.id}
               doctorName={doctor.name}
               consultationFee={doctor.consultationFee}
+              clinics={clinics.map((clinic) => ({
+                id: clinic.id,
+                name: clinic.name,
+              }))}
             />
           </div>
         </div>
