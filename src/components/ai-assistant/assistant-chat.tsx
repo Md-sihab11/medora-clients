@@ -309,7 +309,7 @@ export function AssistantChat() {
       const asksKnowledgeQuestion = /\b(what is|what are|why|how|tell me about|explain|meaning of|difference between|when should|can i|should i|is it|question about)\b|\b(ki|keno|kivabe|mane|bojhao)\b|কি|কেন|কিভাবে|মানে|ব্যাখ্যা/i.test(query);
       const explicitlyWantsResults = /\b(find|search|show|list|browse|looking for|recommend|book me|need a doctor|need a specialist)\b|খুঁজে দাও|দেখাও|ডাক্তার চাই|বিশেষজ্ঞ চাই/i.test(query);
 
-      if (hasSymptom) {
+      if (hasSymptom && query.length >= 10) {
         const triage = await api.post<TriageResult>("/api/ai/triage", { symptoms: query });
         const suggested = triage.suggestedDepartments
           .map((name) => departments.find((item) => normalize(item.name) === normalize(name)))
