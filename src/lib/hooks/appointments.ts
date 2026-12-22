@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, apiList, ApiError, type PaginationMeta } from "@/lib/api";
+import { api, ApiError, type PaginationMeta } from "@/lib/api";
 import type { Appointment } from "@/lib/types";
 import { AUTH_QUERY_KEY } from "@/providers/auth-provider";
 

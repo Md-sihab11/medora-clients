@@ -12,10 +12,8 @@ import {
   LogOut,
   Menu,
   MessageCircleHeart,
-  Moon,
   Settings,
   Stethoscope,
-  Sun,
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";

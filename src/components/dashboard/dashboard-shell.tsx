@@ -244,6 +244,15 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const { user, isLoading } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  // Close the mobile drawer whenever the route changes. Adjusting state during
+  // render (React's documented pattern) rather than in an effect avoids a
+  // cascading re-render.
+  const [lastPathname, setLastPathname] = useState(pathname);
+  if (lastPathname !== pathname) {
+    setLastPathname(pathname);
+    setMobileOpen(false);
+  }
+
   useEffect(() => {
     if (isLoading) return;
     if (!user) {
@@ -260,8 +269,6 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       }
     }
   }, [isLoading, user, pathname, router]);
-
-  useEffect(() => setMobileOpen(false), [pathname]);
 
   if (isLoading || !user) return <ShellSkeleton />;
 

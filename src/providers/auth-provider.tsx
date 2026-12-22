@@ -13,7 +13,13 @@ export const AUTH_QUERY_KEY = ["auth", "me"] as const;
  */
 async function fetchSession(): Promise<AuthUser | null> {
   try {
-    return await api.get<AuthUser>("/api/auth/me");
+    // The endpoint answers `{ data: { user } }` — unwrap either shape so the
+    // rest of the app always sees a flat AuthUser.
+    const payload = await api.get<AuthUser | { user: AuthUser }>(
+      "/api/auth/me"
+    );
+    if (!payload) return null;
+    return "user" in payload ? payload.user : payload;
   } catch (error) {
     if (error instanceof ApiError) {
       if (error.status === 401 || error.status === 403) return null;

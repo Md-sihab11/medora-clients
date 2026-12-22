@@ -1,7 +1,7 @@
 "use client";
 
 import { useTheme } from "next-themes";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
 
 type ThemeToggleProps = {
@@ -9,13 +9,21 @@ type ThemeToggleProps = {
   variant?: "header" | "ghost";
 };
 
+/** Theme never changes during hydration, so no subscription is needed. */
+const subscribeToTheme = () => () => {};
+
 export function ThemeToggle({ variant = "header" }: ThemeToggleProps) {
   const { resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
 
-  useEffect(() => setMounted(true), []);
+  // Server renders the "light" icon; the client flips to the real theme right
+  // after hydration — the standard hydration-safe alternative to a mounted flag.
+  const mounted = useSyncExternalStore(
+    subscribeToTheme,
+    () => true,
+    () => false
+  );
 
-  const isDark = resolvedTheme === "dark";
+  const isDark = mounted && resolvedTheme === "dark";
 
   const classes =
     variant === "header"
@@ -25,13 +33,12 @@ export function ThemeToggle({ variant = "header" }: ThemeToggleProps) {
   return (
     <button
       type="button"
-      // Avoids a hydration mismatch: the icon only renders after mounting.
-      aria-label={mounted && isDark ? "Switch to light mode" : "Switch to dark mode"}
-      aria-pressed={mounted && isDark}
+      aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      aria-pressed={isDark}
       className={classes}
       onClick={() => setTheme(isDark ? "light" : "dark")}
     >
-      {mounted && isDark ? <Sun className="size-5" /> : <Moon className="size-5" />}
+      {isDark ? <Sun className="size-5" /> : <Moon className="size-5" />}
     </button>
   );
 }

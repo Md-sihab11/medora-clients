@@ -12,7 +12,11 @@ export const profileKeys = {
 export function useProfile() {
   return useQuery({
     queryKey: profileKeys.me,
-    queryFn: () => api.get<AuthUser>("/api/users/me"),
+    queryFn: async () => {
+      const payload = await api.get<AuthUser | { user: AuthUser }>("/api/users/me");
+      if (!payload) return null;
+      return "user" in payload ? payload.user : payload;
+    },
     retry: false,
   });
 }
@@ -28,8 +32,14 @@ export function useUpdateProfile() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (input: UpdateProfileInput) =>
-      api.patch<AuthUser>("/api/users/me", input),
+    mutationFn: async (input: UpdateProfileInput) => {
+      const payload = await api.patch<AuthUser | { user: AuthUser }>(
+        "/api/users/me",
+        input
+      );
+      if (!payload) return input as AuthUser;
+      return "user" in payload ? payload.user : payload;
+    },
     onSuccess: async (user) => {
       queryClient.setQueryData(AUTH_QUERY_KEY, (previous: AuthUser | null) =>
         previous ? { ...previous, ...user } : user
