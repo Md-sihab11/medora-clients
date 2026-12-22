@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import {
@@ -38,21 +39,11 @@ function resolveIcon(department: Department): { icon: LucideIcon; tint: string }
   return found ?? { icon: Stethoscope, tint: "bg-primary/10 text-primary" };
 }
 
-function fallbackDepartments(): Department[] {
-  return [
-    { id: "cardiology", name: "Cardiology", slug: "cardiology", description: "Heart and vascular care", isActive: true },
-    { id: "neurology", name: "Neurology", slug: "neurology", description: "Brain and nervous system", isActive: true },
-    { id: "pediatrics", name: "Pediatrics", slug: "pediatrics", description: "Infant and child health", isActive: true },
-    { id: "dermatology", name: "Dermatology", slug: "dermatology", description: "Skin, hair and nail care", isActive: true },
-    { id: "orthopedics", name: "Orthopedics", slug: "orthopedics", description: "Bones, joints and mobility", isActive: true },
-    { id: "general-medicine", name: "General Medicine", slug: "general-medicine", description: "Everyday health concerns", isActive: true },
-  ];
-}
+type DepartmentWithImage = Department & { imageUrl?: string | null };
 
 async function DepartmentCatalogue() {
-  const result = await serverGet<Department[]>("/api/departments");
-  const departments = (result.data ?? []).filter((department) => department.isActive);
-  const visible = departments.length > 0 ? departments : fallbackDepartments();
+  const result = await serverGet<DepartmentWithImage[]>("/api/departments");
+  const visible = (result.data ?? []).filter((department) => department.isActive);
 
   const counts = await Promise.all(
     departments.length > 0
@@ -88,11 +79,22 @@ async function DepartmentCatalogue() {
             href={`/doctors?departmentId=${department.id}`}
             className="group flex h-full flex-col rounded-2xl border border-border bg-card p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl hover:shadow-primary/5"
           >
-            <div className="flex items-start justify-between gap-3">
-              <span className={`flex size-14 items-center justify-center rounded-2xl ${tint}`}>
-                <Icon className="size-7" strokeWidth={1.9} />
-              </span>
-              <ArrowRight className="size-5 text-muted-foreground transition group-hover:translate-x-1 group-hover:text-primary" />
+            <div className="relative h-44 overflow-hidden rounded-xl bg-muted">
+              {department.imageUrl ? (
+                <Image
+                  src={department.imageUrl}
+                  alt={department.name}
+                  fill
+                  unoptimized
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                  className="object-cover transition duration-500 group-hover:scale-[1.03]"
+                />
+              ) : (
+                <div className={`flex h-full items-center justify-center ${tint}`}>
+                  <Icon className="size-12" strokeWidth={1.6} />
+                </div>
+              )}
+              <ArrowRight className="absolute right-3 top-3 size-9 rounded-full bg-card/95 p-2 text-primary shadow-sm transition group-hover:translate-x-1" />
             </div>
 
             <h2 className="mt-5 text-lg font-bold text-foreground">
