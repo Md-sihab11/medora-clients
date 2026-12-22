@@ -42,9 +42,10 @@ export type MyDoctorProfile = {
   verificationNote: string | null;
 };
 
-export function useMyDoctorProfile() {
+export function useMyDoctorProfile(enabled = true) {
   return useQuery({
     queryKey: practiceKeys.profile(),
+    enabled,
     queryFn: () => api.get<MyDoctorProfile>("/api/doctors/me"),
   });
 }
