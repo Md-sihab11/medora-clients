@@ -83,17 +83,15 @@ export default async function DoctorProfilePage({
 }) {
   const { doctorId } = await params;
 
-  // The current backend has no GET /api/doctors/:id route.
-  // Search the public doctor list instead of calling a non-existent endpoint.
   const [doctorResult, departmentResult, clinicResult, reviewResult] =
     await Promise.all([
-      serverGet<Doctor[]>("/api/doctors?limit=50"),
+      serverGet<Doctor>("/api/doctors/" + doctorId),
       serverGet<Department[]>("/api/departments"),
       serverGet<Clinic[]>("/api/clinics"),
       serverGet<ApiDoctorReviews>("/api/reviews/doctor/" + doctorId),
     ]);
 
-  const doctor = (doctorResult.data ?? []).find((item) => item.id === doctorId);
+  const doctor = doctorResult.data;
 
   if (!doctor) {
     return (
