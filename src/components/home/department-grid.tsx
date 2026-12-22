@@ -50,9 +50,13 @@ async function DepartmentGrid() {
           description="Explore the departments currently published by Medora."
         />
 
-        {visible.length === 0 ? (
+        {result.error ? (
+          <p className="mt-10 rounded-2xl border border-destructive/30 bg-card p-8 text-center text-sm text-destructive">
+            Departments could not be loaded from the Medora API.
+          </p>
+        ) : visible.length === 0 ? (
           <p className="mt-10 rounded-2xl border border-dashed border-border bg-card p-8 text-center text-sm text-muted-foreground">
-            No departments have been published by the backend yet.
+            The backend has no active departments published yet.
           </p>
         ) : (
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -78,9 +82,11 @@ async function DepartmentGrid() {
                     <ArrowRight className="size-4 shrink-0 text-muted-foreground transition group-hover:translate-x-1 group-hover:text-primary" />
                   </div>
 
-                  <p className="mt-1 line-clamp-1 text-sm text-muted-foreground">
-                    {department.description || "Specialist consultations"}
-                  </p>
+                  {department.description ? (
+                    <p className="mt-1 line-clamp-1 text-sm text-muted-foreground">
+                      {department.description}
+                    </p>
+                  ) : null}
 
                   {typeof count === "number" ? (
                     <p className="mt-1.5 text-xs font-bold text-primary">
