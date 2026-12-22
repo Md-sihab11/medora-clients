@@ -42,11 +42,13 @@ export function useCreateTicket() {
 
 export function useAdminTickets(filters: {
   page?: number;
+  limit?: number;
   status?: string;
   search?: string;
 }) {
   const params = new URLSearchParams();
-  if (filters.page) params.set("page", String(filters.page));
+  params.set("page", String(filters.page ?? 1));
+  params.set("limit", String(filters.limit ?? 100));
   if (filters.status && filters.status !== "ALL") params.set("status", filters.status);
   if (filters.search) params.set("q", filters.search);
   const query = params.toString();
