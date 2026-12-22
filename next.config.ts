@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
+const API_URL = process.env.API_URL ?? "http://localhost:5000";
+
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
@@ -11,6 +12,17 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  // Proxy every API call through the Next.js server so the browser always
+  // talks same-origin. This keeps the auth cookie first-party and satisfies
+  // the backend's request-origin check with zero CORS configuration.
+  async rewrites() {
+    return [
+      {
+        source: "/api/:path*",
+        destination: `${API_URL}/api/:path*`,
+      },
+    ];
   },
 };
 
