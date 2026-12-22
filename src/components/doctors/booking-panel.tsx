@@ -36,9 +36,6 @@ export function BookingPanel({
   clinics,
 }: BookingPanelProps) {
   const { user } = useAuth();
-  const platformFee = Math.round(consultationFee * 0.05);
-  const total = consultationFee + platformFee;
-
   const dateRange = useMemo(() => {
     const from = new Date();
     const to = new Date(from.getTime() + 30 * 24 * 60 * 60 * 1000);
@@ -46,8 +43,12 @@ export function BookingPanel({
   }, []);
 
   const slotsQuery = useAvailableSlots({ doctorId, ...dateRange });
-  const slots = [...(slotsQuery.data ?? [])].sort(
-    (a, b) => new Date(a.startAt).getTime() - new Date(b.startAt).getTime()
+  const slots = useMemo(
+    () =>
+      [...(slotsQuery.data ?? [])].sort(
+        (a, b) => new Date(a.startAt).getTime() - new Date(b.startAt).getTime()
+      ),
+    [slotsQuery.data]
   );
 
   const booking = useBookAppointment();
@@ -116,18 +117,13 @@ export function BookingPanel({
             {formatFee(consultationFee)}
           </dd>
         </div>
-        <div className="flex items-center justify-between gap-3">
-          <dt className="text-sm text-muted-foreground">Platform fee (5%)</dt>
-          <dd className="text-sm font-bold text-foreground">
-            {formatFee(platformFee)}
-          </dd>
-        </div>
+
       </dl>
 
       <div className="mt-4 flex items-center justify-between gap-3 border-t border-border pt-4">
-        <span className="text-sm font-bold text-foreground">Estimated total</span>
+        <span className="text-sm font-bold text-foreground">Consultation amount</span>
         <span className="text-xl font-extrabold text-primary">
-          {formatFee(total)}
+          {formatFee(consultationFee)}
         </span>
       </div>
 
