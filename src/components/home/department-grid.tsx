@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import {
   ArrowRight,
   Baby,
@@ -70,8 +71,21 @@ async function DepartmentGrid() {
                 href={`/doctors?departmentId=${department.id}`}
                 className="group flex items-center gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5"
               >
-                <span className={`flex size-14 shrink-0 items-center justify-center rounded-2xl ${tint}`}>
-                  <Icon className="size-7" strokeWidth={1.9} />
+                <span className="relative size-14 shrink-0 overflow-hidden rounded-2xl bg-muted">
+                  {department.imageUrl ? (
+                    <Image
+                      src={department.imageUrl}
+                      alt={department.name}
+                      fill
+                      unoptimized
+                      sizes="56px"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <span className={`flex size-full items-center justify-center ${tint}`}>
+                      <Icon className="size-7" strokeWidth={1.9} />
+                    </span>
+                  )}
                 </span>
 
                 <div className="min-w-0 flex-1">
