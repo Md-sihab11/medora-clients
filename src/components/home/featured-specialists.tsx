@@ -9,6 +9,7 @@ import {
 import { SectionHeading } from "@/components/shared/section-heading";
 
 const FEATURED_COUNT = 6;
+const DOCTOR_FETCH_LIMIT = 50;
 
 type FeaturedDoctor = {
   doctor: Doctor;
@@ -20,7 +21,9 @@ type FeaturedDoctor = {
 
 async function loadFeatured(): Promise<FeaturedDoctor[]> {
   const [doctorsResult, departmentsResult, clinicsResult] = await Promise.all([
-    serverGet<Doctor[]>("/api/doctors?limit=12&sort=newest"),
+    serverGet<Doctor[]>(
+      `/api/doctors?limit=${DOCTOR_FETCH_LIMIT}&sort=newest`
+    ),
     serverGet<Department[]>("/api/departments"),
     serverGet<Clinic[]>("/api/clinics"),
   ]);
@@ -81,10 +84,10 @@ function EmptyState() {
         Check back shortly — new specialists are added every day.
       </p>
       <Link
-        href="/departments"
+        href="/doctors"
         className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground transition hover:bg-primary/90"
       >
-        Browse departments
+        Browse all doctors
         <ArrowRight className="size-4" />
       </Link>
     </div>
@@ -123,7 +126,7 @@ async function FeaturedSpecialists() {
           href="/doctors"
           className="inline-flex shrink-0 items-center gap-2 rounded-full border border-primary/30 bg-primary/5 px-5 py-2.5 text-sm font-bold text-primary transition hover:bg-primary hover:text-primary-foreground"
         >
-          View all specialists
+          Browse all doctors
           <ArrowRight className="size-4" />
         </Link>
       </div>
