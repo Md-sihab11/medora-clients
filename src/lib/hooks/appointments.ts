@@ -62,13 +62,23 @@ export function useUpdateAppointmentStatus() {
   });
 }
 
+/** Exact response returned by POST /api/appointments. */
+export type BookedAppointment = {
+  id: string;
+  status: "BOOKED";
+  paymentStatus: "NOT_INTEGRATED" | "PENDING" | "PAID" | "FAILED";
+  consultationFee: number;
+  startAt: string;
+  endAt: string;
+};
+
 /** Book an available slot: POST /api/appointments { slotId, reason }. */
 export function useBookAppointment() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (input: { slotId: string; reason: string }) =>
-      api.post<Appointment>("/api/appointments", input),
+      api.post<BookedAppointment>("/api/appointments", input),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: appointmentsKeys.all });
     },
