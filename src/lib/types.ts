@@ -112,12 +112,25 @@ export type Payment = {
   appointmentId: string;
   amount: number;
   currency: string;
-  method: "STRIPE";
-  status: PaymentStatus;
+  method?: "STRIPE";
+  status: "PENDING" | "SUCCEEDED" | "FAILED";
   transactionRef?: string;
   createdAt: string;
+  paidAt?: string | null;
   patientName?: string;
   doctorName?: string;
+};
+
+export type AppointmentPaymentStatus = {
+  appointmentId: string;
+  paymentStatus: "PAID" | "PENDING" | "FAILED" | "NOT_STARTED";
+  payment: {
+    paymentId: string;
+    amount: number;
+    currency: string;
+    paidAt: string | null;
+    createdAt: string;
+  } | null;
 };
 
 export type Medicine = {
@@ -139,6 +152,12 @@ export type Prescription = {
   patientId?: string;
   doctorName?: string;
   patientName?: string;
+};
+
+export type CreatedPrescription = {
+  id: string;
+  appointmentId: string;
+  createdAt: string;
 };
 
 export type TicketCategory = "GENERAL" | "BILLING" | "APPOINTMENT" | "TECHNICAL" | "OTHER";
@@ -197,9 +216,9 @@ export type User = {
 /** Pending specialist application (GET /api/admin/doctors/pending). */
 export type DoctorApplication = {
   id: string;
-  userId: string;
+  userId?: string;
   name?: string;
-  email?: string;
+  email?: string | null;
   departmentId: string;
   departmentName?: string;
   clinicIds: string[];
