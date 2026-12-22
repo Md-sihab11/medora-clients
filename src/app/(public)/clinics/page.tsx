@@ -89,17 +89,20 @@ async function ClinicCatalogue() {
               <h2 className="text-base font-bold text-foreground">
                 {clinic.name}
               </h2>
-              <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-primary">
-                <MapPin className="size-3.5" />
-                {clinic.city || "Location to be confirmed"}
-              </p>
+              {clinic.city ? (
+                <p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-primary">
+                  <MapPin className="size-3.5" />
+                  {clinic.city}
+                </p>
+              ) : null}
             </div>
           </div>
 
-          <p className="mt-4 flex-1 text-sm leading-6 text-muted-foreground">
-            {clinic.description ||
-              "Partner facility offering in-person consultations for Medora patients."}
-          </p>
+          {clinic.description ? (
+            <p className="mt-4 flex-1 text-sm leading-6 text-muted-foreground">
+              {clinic.description}
+            </p>
+          ) : <div className="flex-1" />}
 
           {clinic.address ? (
             <p className="mt-3 text-xs leading-5 text-muted-foreground">
@@ -117,8 +120,8 @@ async function ClinicCatalogue() {
                 {clinic.phone}
               </a>
             ) : (
-              <span className="text-xs font-semibold text-muted-foreground">
-                Call to reserve
+              <span className="text-xs text-muted-foreground">
+                Phone not provided
               </span>
             )}
 
