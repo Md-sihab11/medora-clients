@@ -287,7 +287,7 @@ export function AssistantChat() {
       const hasSymptom = /\b(i have|i am|i'm|suffering|symptom|pain|fever|cough|cold|rash|dizzy|dizziness|headache|vomit|nausea|bleeding|swelling|breathing|chest pain)\b/i.test(query);
       const department = findDepartment(query, departments);
 
-      if (hasSymptom && !department) {
+      if (hasSymptom) {
         const triage = await api.post<TriageResult>("/api/ai/triage", { symptoms: query });
         const suggested = triage.suggestedDepartments
           .map((name) => departments.find((item) => normalize(item.name) === normalize(name)))
@@ -345,25 +345,6 @@ export function AssistantChat() {
           doctors,
           clinics,
           resultLabel: "Doctors from Medora's directory",
-        });
-        return;
-      }
-
-      if (hasSymptom) {
-        const triage = await api.post<TriageResult>("/api/ai/triage", { symptoms: query });
-        const suggested = triage.suggestedDepartments
-          .map((name) => departments.find((item) => normalize(item.name) === normalize(name)))
-          .filter((item): item is Department => Boolean(item));
-        const doctors = suggested.length > 0
-          ? await searchDoctorsByDepartment(suggested.map((item) => item.name), city, maxFee)
-          : [];
-        appendAssistant({
-          text: triage.guidance,
-          triage,
-          doctors,
-          clinics: clinicsForDoctors(doctors, city),
-          department: suggested[0] ?? null,
-          resultLabel: "Suggested specialists",
         });
         return;
       }
