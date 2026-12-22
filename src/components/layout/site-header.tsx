@@ -19,25 +19,11 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
-
-type UserRole = "ADMIN" | "DOCTOR" | "PATIENT" | "OPERATOR" | string;
-
-type AuthUser = {
-  id?: string;
-  name?: string;
-  fullName?: string;
-  email?: string;
-  role?: UserRole;
-  avatar?: string;
-  avatarUrl?: string;
-  image?: string;
-};
-
-type AuthResponse = {
-  user?: AuthUser | null;
-  data?: { user?: AuthUser | null };
-};
+import { useAuth, dashboardPathFor } from "@/lib/auth";
+import { ROLE_LABEL } from "@/lib/dashboard-nav";
+import type { AuthUser } from "@/lib/types";
 
 const navigation = [
   { label: "Home", href: "/", icon: Home },
@@ -53,13 +39,8 @@ const roleDashboard: Record<string, { label: string; href: string }> = {
   PATIENT: { label: "Patient Dashboard", href: "/dashboard/patient" },
 };
 
-function getUser(response: AuthResponse): AuthUser | null {
-  const user = response.user ?? response.data?.user;
-  return user ?? null;
-}
-
 function getInitials(user: AuthUser) {
-  const name = user.name ?? user.fullName ?? user.email ?? "User";
+  const name = user.name ?? user.email ?? "User";
   return name
     .split(" ")
     .map((part) => part[0])
@@ -69,7 +50,7 @@ function getInitials(user: AuthUser) {
 }
 
 function UserAvatar({ user, size = "md" }: { user: AuthUser; size?: "sm" | "md" }) {
-  const image = user.avatarUrl ?? user.avatar ?? user.image;
+  const image = user.avatarUrl;
   return image ? (
     // The API may provide an absolute URL or a same-origin image path.
     <img
@@ -90,37 +71,10 @@ function UserAvatar({ user, size = "md" }: { user: AuthUser; size?: "sm" | "md" 
 export function SiteHeader() {
   const pathname = usePathname();
   const router = useRouter();
-  const [user, setUser] = useState<AuthUser | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const { user, isLoading, logout } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    let isMounted = true;
-
-    const loadUser = async () => {
-      try {
-        const response = await fetch("/api/auth/me", {
-          credentials: "include",
-          headers: { Accept: "application/json" },
-        });
-
-        if (!response.ok) return;
-        const body = (await response.json()) as AuthResponse;
-        if (isMounted) setUser(getUser(body));
-      } catch {
-        if (isMounted) setUser(null);
-      } finally {
-        if (isMounted) setIsLoading(false);
-      }
-    };
-
-    void loadUser();
-    return () => {
-      isMounted = false;
-    };
-  }, []);
 
   useEffect(() => {
     const handleEscape = (event: KeyboardEvent) => {
@@ -143,23 +97,17 @@ export function SiteHeader() {
     };
   }, []);
 
-  const dashboard = user?.role ? roleDashboard[user.role.toUpperCase()] : undefined;
-  const displayName = user?.name ?? user?.fullName ?? user?.email?.split("@")[0] ?? "Account";
-  const roleLabel = user?.role ? user.role.toLowerCase() : "member";
+  const dashboard = user ? dashboardPathFor(user.role) : "/dashboard/patient";
+  const dashboardLabel = user?.role ? roleDashboard[user.role.toUpperCase()]?.label ?? "My Dashboard" : "My Dashboard";
+  const displayName = user?.name ?? user?.email?.split("@")[0] ?? "Account";
+  const roleLabel = user?.role ? ROLE_LABEL[user.role] ?? user.role.toLowerCase() : "member";
 
   const signOut = async () => {
     setIsProfileOpen(false);
     setIsMenuOpen(false);
-    try {
-      await fetch("/api/auth/logout", {
-        method: "POST",
-        credentials: "include",
-        headers: { Accept: "application/json" },
-      });
-    } finally {
-      setUser(null);
-      router.replace("/");
-    }
+    await logout();
+    toast.success("Signed out", { description: "Your session has been cleared." });
+    router.replace("/");
   };
 
   const isActive = (href: string) =>
@@ -206,7 +154,7 @@ export function SiteHeader() {
                       <UserAvatar user={user} />
                       <div className="min-w-0"><p className="truncate text-sm font-bold text-[#123f39]">{displayName}</p><p className="text-xs font-medium capitalize text-slate-500">{roleLabel}</p></div>
                     </div>
-                    {dashboard && <ProfileLink href={dashboard.href} icon={<CircleUserRound size={16} />}>{dashboard.label}</ProfileLink>}
+                    <ProfileLink href={dashboard} icon={<CircleUserRound size={16} />}>{dashboardLabel}</ProfileLink>
                     <ProfileLink href="/dashboard/patient/appointments" icon={<CalendarDays size={16} />}>My Appointments</ProfileLink>
                     <ProfileLink href="/profile" icon={<Settings size={16} />}>Profile Settings</ProfileLink>
                     <div className="my-1 border-t border-slate-100" />
@@ -236,7 +184,7 @@ export function SiteHeader() {
               <ThemeToggle />
             </div>
             <div className="my-4 border-t border-white/10" />
-            {isLoading ? <div className="h-16 animate-pulse rounded-xl bg-white/10" /> : user ? <div className="space-y-2"><div className="flex items-center gap-3 px-3 py-2"><UserAvatar user={user} /><div><p className="text-sm font-bold">{displayName}</p><p className="text-xs capitalize text-emerald-100/70">{roleLabel}</p></div></div>{dashboard && <MobileLink href={dashboard.href}>{dashboard.label}</MobileLink>}<MobileLink href="/dashboard/patient/appointments">My Appointments</MobileLink><MobileLink href="/profile">Profile Settings</MobileLink><button type="button" onClick={() => void signOut()} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold text-emerald-100 hover:bg-white/10"><LogOut size={17} />Sign Out</button></div> : <div className="flex gap-3"><Link href="/login" className="flex-1 rounded-xl border border-white/20 px-4 py-3 text-center text-sm font-bold">Log in</Link><Link href="/register" className="flex-1 rounded-xl bg-white px-4 py-3 text-center text-sm font-bold text-[#07574d]">Get Started</Link></div>}
+            {isLoading ? <div className="h-16 animate-pulse rounded-xl bg-white/10" /> : user ? <div className="space-y-2"><div className="flex items-center gap-3 px-3 py-2"><UserAvatar user={user} /><div><p className="text-sm font-bold">{displayName}</p><p className="text-xs capitalize text-emerald-100/70">{roleLabel}</p></div></div>{dashboard && <MobileLink href={dashboard}>{dashboardLabel}</MobileLink>}{(!user.role || user.role.toUpperCase() === "PATIENT") && <MobileLink href="/dashboard/patient/appointments">My Appointments</MobileLink>}<MobileLink href="/profile">Profile Settings</MobileLink><button type="button" onClick={() => void signOut()} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold text-emerald-100 hover:bg-white/10"><LogOut size={17} />Sign Out</button></div> : <div className="flex gap-3"><Link href="/login" className="flex-1 rounded-xl border border-white/20 px-4 py-3 text-center text-sm font-bold">Log in</Link><Link href="/register" className="flex-1 rounded-xl bg-white px-4 py-3 text-center text-sm font-bold text-[#07574d]">Get Started</Link></div>}
           </div>
         )}
       </div>

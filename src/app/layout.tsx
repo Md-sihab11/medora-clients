@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { ThemeProvider } from "@/providers/theme-provider";
-import { QueryProvider } from "@/providers/query-provider";
-import { Toaster } from "@/components/ui/sonner";
+import { AppProviders } from "@/providers/app-providers";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -36,12 +34,7 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable}`}
     >
       <body className="min-h-dvh bg-background font-sans text-foreground antialiased">
-        <ThemeProvider>
-          <QueryProvider>
-            {children}
-            <Toaster position="top-center" richColors closeButton />
-          </QueryProvider>
-        </ThemeProvider>
+        <AppProviders>{children}</AppProviders>
       </body>
     </html>
   );
