@@ -101,10 +101,11 @@ async function DepartmentCatalogue() {
               {department.name}
             </h2>
 
-            <p className="mt-2 flex-1 text-sm leading-6 text-muted-foreground">
-              {department.description ||
-                "Specialist consultations with verified practitioners."}
-            </p>
+            {department.description ? (
+              <p className="mt-2 flex-1 text-sm leading-6 text-muted-foreground">
+                {department.description}
+              </p>
+            ) : <div className="flex-1" />}
 
             <div className="mt-5 flex items-center justify-between border-t border-border pt-4">
               <span className="text-xs font-bold text-primary">
