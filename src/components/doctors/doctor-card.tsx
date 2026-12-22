@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -9,6 +8,7 @@ import {
   Wallet,
 } from "lucide-react";
 import type { Doctor } from "@/lib/types";
+import { DoctorCardImage } from "@/components/doctors/doctor-card-image";
 
 export function formatFee(fee: number): string {
   return new Intl.NumberFormat("en-BD", {
@@ -48,20 +48,11 @@ export function DoctorCard({
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl hover:shadow-primary/5">
       <div className="relative h-56 w-full overflow-hidden bg-muted">
-        {doctor.avatarUrl ? (
-          <Image
-            src={doctor.avatarUrl}
-            alt={doctor.name}
-            fill
-            unoptimized
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className="object-cover object-center transition duration-500 group-hover:scale-[1.03]"
-          />
-        ) : (
-          <div className="flex h-full items-center justify-center bg-primary/5 text-4xl font-extrabold text-primary">
-            {initials(doctor.name)}
-          </div>
-        )}
+        <DoctorCardImage
+          src={doctor.avatarUrl}
+          alt={doctor.name}
+          fallbackText={initials(doctor.name)}
+        />
         {doctor.verificationStatus === "APPROVED" ? (
           <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-card/95 px-3 py-1.5 text-xs font-bold text-primary shadow-sm">
             <BadgeCheck className="size-4" />
