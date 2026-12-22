@@ -1,10 +1,17 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import type { Prescription, Slot } from "@/lib/types";
+import type { Prescription } from "@/lib/types";
 
 export type MyAvailabilitySlot = {
   id: string;
   clinicId: string;
+  startAt: string;
+  endAt: string;
+  status: "AVAILABLE" | "BOOKED";
+};
+
+export type AvailabilityMutationResult = {
+  id: string;
   startAt: string;
   endAt: string;
   status: "AVAILABLE" | "BOOKED";
@@ -55,7 +62,7 @@ export function useCreateSlot() {
 
   return useMutation({
     mutationFn: (input: { clinicId: string; startAt: string; endAt: string }) =>
-      api.post<Slot>("/api/availability", input),
+      api.post<AvailabilityMutationResult>("/api/availability", input),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: practiceKeys.slots() });
     },
@@ -81,7 +88,7 @@ export function useUpdateSlot() {
       slotId,
       ...patch
     }: { slotId: string; startAt?: string; endAt?: string }) =>
-      api.patch<Slot>(`/api/availability/${slotId}`, patch),
+      api.patch<AvailabilityMutationResult>(`/api/availability/${slotId}`, patch),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: practiceKeys.slots() });
     },
