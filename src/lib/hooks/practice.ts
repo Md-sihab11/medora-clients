@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import type { Prescription } from "@/lib/types";
+import type { Prescription, Slot } from "@/lib/types";
 
 export type MyAvailabilitySlot = {
   id: string;
