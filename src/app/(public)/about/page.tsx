@@ -51,7 +51,6 @@ const STANDARDS = [
   "License and qualification review before publication",
   "Server-verified payments confirmed by signed webhook",
   "Encrypted transport and HttpOnly session cookies",
-  "Audit trails on every appointment status change",
   "Patient-visible fee breakdown before checkout",
   "Explicit disclaimers on all AI-generated guidance",
 ];
@@ -114,7 +113,7 @@ export default async function AboutPage() {
             <p className="mt-3 text-sm leading-7 text-muted-foreground">
               To make verified specialist care bookable, affordable and
               documented — guaranteeing real appointment slots, secure payments
-              and organised patient history for everyone on the platform.
+              and organised appointment and prescription records.
             </p>
           </div>
         </div>
