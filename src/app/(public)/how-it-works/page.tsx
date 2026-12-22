@@ -30,7 +30,7 @@ const DETAILS = [
   },
   {
     icon: CalendarCheck2,
-    title: "Real, guaranteed slots",
+    title: "Published availability slots",
     description:
       "Doctors publish available appointment slots. The backend checks and reserves the selected slot when a patient books.",
   },
