@@ -2,10 +2,7 @@ import type { Metadata } from "next";
 import { SearchX, ShieldCheck } from "lucide-react";
 import type { Clinic, Department, Doctor, DoctorReviews } from "@/lib/types";
 import { serverGet } from "@/lib/server-api";
-import {
-  DoctorCard,
-  DoctorCardSkeleton,
-} from "@/components/doctors/doctor-card";
+import { DoctorCard } from "@/components/doctors/doctor-card";
 import { DoctorFilters } from "@/components/doctors/doctor-filters";
 import { EmptyState } from "@/components/shared/empty-state";
 
