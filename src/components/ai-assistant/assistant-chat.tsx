@@ -241,8 +241,17 @@ export function AssistantChat() {
       text.toLowerCase().includes("hospital") ||
       text.toLowerCase().includes("diagnostic");
     const linkedClinicIds = new Set(matchedDoctors.flatMap((doctor) => doctor.clinics.map((clinic) => clinic.id)));
+    const queryTerms = normalize(text)
+      .split(" ")
+      .filter((term) => term.length > 3 && !["find", "show", "need", "with", "from", "near", "clinic", "clinics", "hospital", "hospitals", "diagnostic"].includes(term));
+    const nameMatches = queryTerms.length > 0
+      ? catalogueClinics.filter((clinic) =>
+          queryTerms.some((term) => normalize(clinic.name + " " + clinic.address).includes(term))
+        )
+      : [];
+    const candidates = nameMatches.length > 0 ? nameMatches : catalogueClinics;
 
-    const results = catalogueClinics.filter((clinic) => {
+    const results = candidates.filter((clinic) => {
       const cityMatch = !city || normalize(clinic.city) === normalize(city);
       const linkedMatch = linkedClinicIds.size === 0 || linkedClinicIds.has(clinic.id);
       return cityMatch && (!requestedClinic || linkedMatch);
@@ -271,7 +280,6 @@ export function AssistantChat() {
         return;
       }
 
-      const lower = query.toLowerCase();
       const city = findCity(query, catalogueClinics);
       const maxFee = findMaxFee(query);
       const wantsClinic = /\b(clinic|clinics|hospital|hospitals|diagnostic)\b/i.test(query);
@@ -284,15 +292,15 @@ export function AssistantChat() {
         const suggested = triage.suggestedDepartments
           .map((name) => departments.find((item) => normalize(item.name) === normalize(name)))
           .filter((item): item is Department => Boolean(item));
-        const doctors = suggested.length > 0
-          ? await searchDoctorsByDepartment(suggested.map((item) => item.name), city, maxFee)
-          : [];
-        const clinics = clinicsForDoctors(doctors, city);
+        const doctors = triage.urgency === "EMERGENCY" || suggested.length === 0
+          ? []
+          : await searchDoctorsByDepartment(suggested.map((item) => item.name), city, maxFee);
+        const clinics = triage.urgency === "EMERGENCY" ? [] : clinicsForDoctors(doctors, city);
         appendAssistant({
           text: triage.guidance + (triage.urgency === "EMERGENCY" ? " Please seek urgent medical care now. Do not wait for an online appointment." : " I also checked Medora's directory for relevant specialists."),
           triage,
-          doctors,
-          clinics,
+          doctors: triage.urgency === "EMERGENCY" ? undefined : doctors,
+          clinics: triage.urgency === "EMERGENCY" ? undefined : clinics,
           department: suggested[0] ?? null,
           resultLabel: "Specialists matched to your symptoms",
         });
