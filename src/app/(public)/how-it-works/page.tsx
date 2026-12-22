@@ -32,19 +32,19 @@ const DETAILS = [
     icon: CalendarCheck2,
     title: "Real, guaranteed slots",
     description:
-      "Availability is managed by the doctor in real time. If you can book it, the time exists — no confirmation phone calls needed.",
+      "Doctors publish available appointment slots. The backend checks and reserves the selected slot when a patient books.",
   },
   {
     icon: Lock,
     title: "Protected payments",
     description:
-      "Checkout runs on Stripe. Amounts are calculated server-side and a signed webhook — not the redirect page — confirms payment.",
+      "Checkout runs on Stripe. The backend calculates the amount and updates appointment payment status only after its signed webhook confirms the payment.",
   },
   {
     icon: FileText,
     title: "Your record, organised",
     description:
-      "Prescriptions, receipts and consultation notes are attached to your appointment history and stay downloadable.",
+      "After a completed appointment, the doctor can create a prescription that is saved to the patient's account.",
   },
 ];
 
@@ -62,7 +62,7 @@ const FAQS = [
   {
     question: "Can I cancel a booked appointment?",
     answer:
-      "Yes. Pending appointments can be cancelled from the Patient dashboard. If a payment attempt is still in progress, the system asks you to wait until it settles first.",
+      "Patients can cancel eligible unpaid booked appointments from the dashboard. Appointments with a pending payment or a successful payment cannot currently be cancelled through the API.",
   },
   {
     question: "Is the AI Health Assistant a diagnosis?",
