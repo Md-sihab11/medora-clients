@@ -45,11 +45,9 @@ function initials(name?: string, email?: string): string {
 function NavLinks({
   pathname,
   onNavigate,
-  variant = "sidebar",
 }: {
   pathname: string;
   onNavigate?: () => void;
-  variant?: "sidebar" | "mobile";
 }) {
   const { user } = useAuth();
   const groups = navForRole(user?.role);
