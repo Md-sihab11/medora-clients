@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { serverGet } from "@/lib/server-api";
-import type { Doctor, Department } from "@/lib/types";
+import type { Doctor, Department, Clinic } from "@/lib/types";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -56,12 +56,14 @@ const STANDARDS = [
 ];
 
 export default async function AboutPage() {
-  const [doctorResult, departmentResult] = await Promise.all([
+  const [doctorResult, departmentResult, clinicResult] = await Promise.all([
     serverGet<Doctor[]>("/api/doctors?limit=8&sort=newest"),
     serverGet<Department[]>("/api/departments"),
+    serverGet<Clinic[]>("/api/clinics"),
   ]);
   const doctors = doctorResult.data ?? [];
   const departments = new Map((departmentResult.data ?? []).map((department) => [department.id, department.name]));
+  const clinics = (clinicResult.data ?? []).filter((clinic) => clinic.isActive);
 
   return (
     <>
@@ -211,22 +213,36 @@ export default async function AboutPage() {
           <div>
             <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-primary">
               <Building2 className="size-4" />
-              Partner medical centres
+              Published clinic directory
             </span>
             <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-[var(--brand-ink)] dark:text-foreground">
-              Clinics we work with
+              Clinics currently listed
             </h2>
-            <p className="mt-4 text-sm leading-7 text-muted-foreground">
-              Medora partners with private clinics and diagnostic centres that
-              accept our booking rules: real schedules, published fees and
-              documented consultations. Each partner publishes its own address,
-              contact number and specialist roster.
-            </p>
+            {clinicResult.error ? (
+              <p className="mt-4 text-sm leading-7 text-destructive">
+                Clinic records could not be loaded from the Medora API.
+              </p>
+            ) : clinics.length === 0 ? (
+              <p className="mt-4 text-sm leading-7 text-muted-foreground">
+                No active clinics are currently published in the backend.
+              </p>
+            ) : (
+              <ul className="mt-5 space-y-3">
+                {clinics.slice(0, 4).map((clinic) => (
+                  <li key={clinic.id} className="rounded-xl border border-border bg-card p-4">
+                    <p className="font-bold text-foreground">{clinic.name}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {[clinic.address, clinic.city].filter(Boolean).join(", ")}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
             <Link
               href="/clinics"
               className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground transition hover:bg-primary/90"
             >
-              View partner clinics
+              View all clinics
               <ArrowRight className="size-4" />
             </Link>
           </div>
