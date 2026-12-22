@@ -102,8 +102,19 @@ export default function OperatorPatientsPage() {
                 </div>
                 {appointment.status === "BOOKED" ? (
                   <div className="flex shrink-0 flex-wrap gap-2">
-                    <Button type="button" size="sm" onClick={() => setConfirmTarget({ appointment, status: "COMPLETED" })}><Check /> Complete</Button>
-                    <Button type="button" size="sm" variant="outline" onClick={() => setConfirmTarget({ appointment, status: "CANCELLED" })}><X /> Cancel</Button>
+                    {appointment.paymentStatus !== "PENDING" && new Date(appointment.endAt) <= new Date() ? (
+                      <Button type="button" size="sm" onClick={() => setConfirmTarget({ appointment, status: "COMPLETED" })}><Check /> Complete</Button>
+                    ) : null}
+                    {appointment.paymentStatus !== "PENDING" && appointment.paymentStatus !== "PAID" ? (
+                      <Button type="button" size="sm" variant="outline" onClick={() => setConfirmTarget({ appointment, status: "CANCELLED" })}><X /> Cancel</Button>
+                    ) : null}
+                    {appointment.paymentStatus === "PENDING" || appointment.paymentStatus === "PAID" ? (
+                      <span className="text-xs text-muted-foreground">
+                        {appointment.paymentStatus === "PENDING" ? "Wait for payment to finish before changing this booking." : "Paid appointments cannot be cancelled. Completion is available after the scheduled end time."}
+                      </span>
+                    ) : new Date(appointment.endAt) > new Date() ? (
+                      <span className="text-xs text-muted-foreground">Completion becomes available after the scheduled end time.</span>
+                    ) : null}
                   </div>
                 ) : <span className="text-xs text-muted-foreground">No further status action</span>}
               </article>
