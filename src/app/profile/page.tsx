@@ -1,9 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Camera, Loader2, Save, ShieldCheck, UserRound } from "lucide-react";
+import { Camera, Loader2, Save, ShieldCheck, UserRound, Stethoscope } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -11,6 +11,10 @@ import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { useDepartments, useClinics } from "@/lib/hooks/admin";
+import { useApplyAsDoctor } from "@/lib/hooks/profile";
+import { useMyDoctorProfile } from "@/lib/hooks/practice";
+import type { Clinic, Department } from "@/lib/types";
 
 type Profile = {
   id: string;
@@ -39,6 +43,26 @@ type ProfileDraft = {
   bio: string;
 };
 
+type DoctorApplicationDraft = {
+  departmentId: string;
+  clinicIds: string[];
+  qualifications: string;
+  experienceYears: string;
+  consultationFee: string;
+  bio: string;
+  licenseNumber: string;
+};
+
+const EMPTY_APPLICATION: DoctorApplicationDraft = {
+  departmentId: "",
+  clinicIds: [],
+  qualifications: "",
+  experienceYears: "0",
+  consultationFee: "",
+  bio: "",
+  licenseNumber: "",
+};
+
 function initials(name: string) {
   return name.split(" ").filter(Boolean).map((part) => part[0]).slice(0, 2).join("").toUpperCase();
 }
@@ -61,18 +85,42 @@ function readFileAsBase64(file: File): Promise<string> {
   });
 }
 
+function statusClass(status: string) {
+  if (status === "APPROVED") return "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400";
+  if (status === "REJECTED") return "bg-rose-100 text-rose-700 dark:bg-rose-500/10 dark:text-rose-400";
+  return "bg-amber-100 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400";
+}
+
 export default function ProfilePage() {
   const queryClient = useQueryClient();
-  const { refresh } = useAuth();
+  const { user, refresh } = useAuth();
   const [draft, setDraft] = useState<ProfileDraft>({ name: "", phone: "", bio: "" });
   const [draftReady, setDraftReady] = useState(false);
+  const [application, setApplication] = useState<DoctorApplicationDraft>(EMPTY_APPLICATION);
 
   const profileQuery = useQuery({
     queryKey: ["profile", "me"],
     queryFn: () => api.get<Profile>("/api/users/me"),
   });
 
+  const departmentsQuery = useDepartments();
+  const clinicsQuery = useClinics();
+  const doctorProfileQuery = useMyDoctorProfile(user?.role === "DOCTOR");
+  const applyDoctor = useApplyAsDoctor();
   const profile = profileQuery.data;
+
+  const eligibleDepartments = useMemo(
+    () => (departmentsQuery.data ?? []).filter((item) => item.isActive && item.imageUrl?.startsWith("https://")),
+    [departmentsQuery.data]
+  );
+  const eligibleClinics = useMemo(
+    () => (clinicsQuery.data ?? []).filter((item) =>
+      item.isActive && item.logoUrl?.startsWith("https://") && item.coverImageUrl?.startsWith("https://")
+    ),
+    [clinicsQuery.data]
+  );
+  const departmentNames = new Map((departmentsQuery.data ?? []).map((item) => [item.id, item.name]));
+  const clinicNames = new Map((clinicsQuery.data ?? []).map((item) => [item.id, item.name]));
 
   useEffect(() => {
     if (!profile || draftReady) return;
@@ -124,7 +172,7 @@ export default function ProfilePage() {
     onError: (error) => toast.error(error.message),
   });
 
-  function submit(event: React.FormEvent<HTMLFormElement>) {
+  function submitProfile(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (draft.name.trim().length < 2) {
       toast.error("Name must contain at least 2 characters.");
@@ -145,6 +193,79 @@ export default function ProfilePage() {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (file) uploadAvatar.mutate(file);
+  }
+
+  function submitDoctorApplication(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const qualifications = application.qualifications
+      .split("\n")
+      .map((value) => value.trim())
+      .filter(Boolean);
+    const experienceYears = Number(application.experienceYears);
+    const consultationFee = Number(application.consultationFee);
+
+    if (!profile?.avatarUrl?.startsWith("https://")) {
+      toast.error("Upload your professional profile photo before applying.");
+      return;
+    }
+    if (!eligibleDepartments.some((item) => item.id === application.departmentId)) {
+      toast.error("Choose an active department published by Medora.");
+      return;
+    }
+    if (application.clinicIds.length < 1 || application.clinicIds.length > 10) {
+      toast.error("Choose at least one active clinic.");
+      return;
+    }
+    if (qualifications.length < 1 || qualifications.length > 10 || qualifications.some((value) => value.length < 2 || value.length > 120)) {
+      toast.error("Add 1 to 10 qualifications. Each must be 2 to 120 characters.");
+      return;
+    }
+    if (!Number.isInteger(experienceYears) || experienceYears < 0 || experienceYears > 60) {
+      toast.error("Experience must be a whole number between 0 and 60.");
+      return;
+    }
+    if (!Number.isFinite(consultationFee) || consultationFee < 0 || consultationFee > 100000) {
+      toast.error("Enter a valid consultation fee between 0 and 100000 BDT.");
+      return;
+    }
+    if (application.bio.trim().length < 20 || application.bio.trim().length > 2000) {
+      toast.error("Professional bio must be 20 to 2000 characters.");
+      return;
+    }
+    if (application.licenseNumber.trim().length < 3 || application.licenseNumber.trim().length > 100) {
+      toast.error("Enter a valid professional licence number.");
+      return;
+    }
+
+    applyDoctor.mutate(
+      {
+        departmentId: application.departmentId,
+        clinicIds: application.clinicIds,
+        qualifications,
+        experienceYears,
+        consultationFee,
+        bio: application.bio.trim(),
+        licenseNumber: application.licenseNumber.trim(),
+      },
+      {
+        onSuccess: async () => {
+          toast.success("Doctor application submitted for administrator review.");
+          await queryClient.invalidateQueries({ queryKey: ["profile", "me"] });
+          await refresh();
+        },
+        onError: (error) => toast.error(error.message),
+      }
+    );
+  }
+
+  function toggleClinic(clinicId: string, checked: boolean) {
+    setApplication((current) => ({
+      ...current,
+      clinicIds: checked
+        ? [...current.clinicIds, clinicId]
+        : current.clinicIds.filter((id) => id !== clinicId),
+    }));
   }
 
   if (profileQuery.isLoading) {
@@ -192,7 +313,7 @@ export default function ProfilePage() {
         </div>
       </section>
 
-      <form onSubmit={submit} className="space-y-5 rounded-2xl border border-border bg-card p-6 shadow-sm">
+      <form onSubmit={submitProfile} className="space-y-5 rounded-2xl border border-border bg-card p-6 shadow-sm">
         <div className="flex items-center gap-2"><UserRound className="size-5 text-primary" /><h2 className="font-bold text-foreground">Personal information</h2></div>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="space-y-1.5 text-xs font-bold text-muted-foreground">Full name
@@ -220,7 +341,95 @@ export default function ProfilePage() {
           </Button>
         </div>
       </form>
-      <p className="text-xs text-muted-foreground">Profile fields displayed here are read from GET /api/users/me. Name, phone, bio and avatar are updated through the authenticated backend endpoints. Email and role are read-only.</p>
+
+      {profile.role === "PATIENT" ? (
+        <section className="space-y-5 rounded-2xl border border-border bg-card p-6 shadow-sm">
+          <div className="flex items-center gap-2"><Stethoscope className="size-5 text-primary" /><h2 className="font-bold text-foreground">Apply as a doctor</h2></div>
+          <p className="text-sm leading-6 text-muted-foreground">Doctor applications are saved in Medora and reviewed by an administrator. A professional profile photo is required before you can submit.</p>
+          {!profile.avatarUrl ? <p className="rounded-xl border border-amber-300/40 bg-amber-50 p-3 text-xs text-amber-800 dark:bg-amber-500/10 dark:text-amber-300">Upload your profile photo above first. The backend requires a saved HTTPS image URL for doctor applications.</p> : null}
+
+          {departmentsQuery.isLoading || clinicsQuery.isLoading ? <p className="text-sm text-muted-foreground">Loading active departments and clinics…</p>
+          : departmentsQuery.isError ? <p className="text-sm text-destructive">{departmentsQuery.error.message}</p>
+          : clinicsQuery.isError ? <p className="text-sm text-destructive">{clinicsQuery.error.message}</p>
+          : eligibleDepartments.length === 0 || eligibleClinics.length === 0 ? (
+            <p className="rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">The backend has no active department and clinic combination eligible for applications yet. Required department and clinic images must be published first.</p>
+          ) : (
+            <form onSubmit={submitDoctorApplication} className="space-y-4">
+              <label className="block space-y-1.5 text-xs font-bold text-muted-foreground">Medical department
+                <select required value={application.departmentId} onChange={(event) => setApplication((current) => ({ ...current, departmentId: event.target.value }))} className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3 text-sm font-normal text-foreground">
+                  <option value="">Choose a published department</option>
+                  {eligibleDepartments.map((department) => <option key={department.id} value={department.id}>{department.name}</option>)}
+                </select>
+              </label>
+
+              <fieldset className="space-y-2">
+                <legend className="text-xs font-bold text-muted-foreground">Clinics where you practise (choose at least one)</legend>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {eligibleClinics.map((clinic) => (
+                    <label key={clinic.id} className="flex items-start gap-2 rounded-xl border border-border p-3 text-sm">
+                      <input type="checkbox" checked={application.clinicIds.includes(clinic.id)} onChange={(event) => toggleClinic(clinic.id, event.target.checked)} className="mt-0.5" />
+                      <span><span className="block font-semibold text-foreground">{clinic.name}</span><span className="block text-xs text-muted-foreground">{clinic.city}</span></span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+
+              <label className="block space-y-1.5 text-xs font-bold text-muted-foreground">Qualifications (one per line, 1–10)
+                <Textarea required rows={3} value={application.qualifications} onChange={(event) => setApplication((current) => ({ ...current, qualifications: event.target.value }))} placeholder={"MBBS\nFCPS (Cardiology)"} className="mt-1 text-sm font-normal text-foreground" />
+              </label>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="space-y-1.5 text-xs font-bold text-muted-foreground">Years of experience
+                  <Input required type="number" min={0} max={60} step={1} value={application.experienceYears} onChange={(event) => setApplication((current) => ({ ...current, experienceYears: event.target.value }))} className="mt-1 text-foreground" />
+                </label>
+                <label className="space-y-1.5 text-xs font-bold text-muted-foreground">Consultation fee (BDT)
+                  <Input required type="number" min={0} max={100000} step="any" value={application.consultationFee} onChange={(event) => setApplication((current) => ({ ...current, consultationFee: event.target.value }))} placeholder="e.g. 800" className="mt-1 text-foreground" />
+                </label>
+              </div>
+
+              <label className="block space-y-1.5 text-xs font-bold text-muted-foreground">Professional bio (20–2000 characters)
+                <Textarea required minLength={20} maxLength={2000} rows={4} value={application.bio} onChange={(event) => setApplication((current) => ({ ...current, bio: event.target.value }))} placeholder="Describe your clinical experience and professional focus…" className="mt-1 text-sm font-normal text-foreground" />
+              </label>
+              <label className="block space-y-1.5 text-xs font-bold text-muted-foreground">Professional licence number
+                <Input required minLength={3} maxLength={100} value={application.licenseNumber} onChange={(event) => setApplication((current) => ({ ...current, licenseNumber: event.target.value }))} placeholder="Enter your BMDC or relevant licence number" className="mt-1 text-foreground" />
+              </label>
+
+              <div className="flex justify-end">
+                <Button type="submit" disabled={applyDoctor.isPending || !profile.avatarUrl}>
+                  {applyDoctor.isPending ? <Loader2 className="animate-spin" /> : <Stethoscope className="size-4" />}
+                  {applyDoctor.isPending ? "Submitting application…" : "Submit doctor application"}
+                </Button>
+              </div>
+            </form>
+          )}
+        </section>
+      ) : profile.role === "DOCTOR" ? (
+        <section className="space-y-4 rounded-2xl border border-border bg-card p-6 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2"><Stethoscope className="size-5 text-primary" /><h2 className="font-bold text-foreground">Doctor application</h2></div>
+            {doctorProfileQuery.data ? <span className={`rounded-full px-3 py-1 text-xs font-bold ${statusClass(doctorProfileQuery.data.verificationStatus)}`}>{doctorProfileQuery.data.verificationStatus.replace("_", " ")}</span> : null}
+          </div>
+          {doctorProfileQuery.isLoading ? <p className="text-sm text-muted-foreground">Loading your doctor application…</p>
+          : doctorProfileQuery.isError ? <p className="text-sm text-destructive">{doctorProfileQuery.error.message}</p>
+          : doctorProfileQuery.data ? (
+            <>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div><p className="text-xs text-muted-foreground">Department</p><p className="mt-1 text-sm font-semibold">{departmentNames.get(doctorProfileQuery.data.departmentId) ?? "Department unavailable"}</p></div>
+                <div><p className="text-xs text-muted-foreground">Clinics</p><p className="mt-1 text-sm font-semibold">{doctorProfileQuery.data.clinicIds.map((id) => clinicNames.get(id) ?? id).join(", ")}</p></div>
+                <div><p className="text-xs text-muted-foreground">Qualifications</p><p className="mt-1 text-sm font-semibold">{doctorProfileQuery.data.qualifications.join(", ")}</p></div>
+                <div><p className="text-xs text-muted-foreground">Experience</p><p className="mt-1 text-sm font-semibold">{doctorProfileQuery.data.experienceYears} years</p></div>
+                <div><p className="text-xs text-muted-foreground">Consultation fee</p><p className="mt-1 text-sm font-semibold">৳ {doctorProfileQuery.data.consultationFee.toLocaleString()}</p></div>
+                <div><p className="text-xs text-muted-foreground">Licence number</p><p className="mt-1 text-sm font-semibold">{doctorProfileQuery.data.licenseNumber}</p></div>
+              </div>
+              <div><p className="text-xs text-muted-foreground">Professional bio</p><p className="mt-1 whitespace-pre-wrap text-sm leading-6">{doctorProfileQuery.data.bio}</p></div>
+              {doctorProfileQuery.data.verificationNote ? <p className="rounded-xl border border-border bg-muted/40 p-3 text-sm">Administrator note: {doctorProfileQuery.data.verificationNote}</p> : null}
+              <p className="text-xs text-muted-foreground">Doctor application information is read from GET /api/doctors/me. The current backend does not expose a doctor-profile update endpoint.</p>
+            </>
+          ) : null}
+        </section>
+      ) : null}
+
+      <p className="text-xs text-muted-foreground">Profile fields are read from GET /api/users/me. Name, phone, bio and avatar are updated through authenticated backend endpoints. Email and role are read-only.</p>
     </div>
   );
 }
