@@ -47,7 +47,7 @@ export function useCheckout() {
 }
 
 /** Admin payment ledger with the filters supported by the backend. */
-export function useAdminPayments(filters: {
+export function useAdminPaymentsAdvanced(filters: {
   page?: number;
   limit?: number;
   status?: "PENDING" | "SUCCEEDED" | "FAILED" | "ALL";
