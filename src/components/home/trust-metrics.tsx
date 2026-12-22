@@ -3,17 +3,16 @@ import {
   Building2,
   Star,
   Stethoscope,
+  type LucideIcon,
 } from "lucide-react";
 import { serverGet } from "@/lib/server-api";
 import type { Clinic, Department, Doctor, DoctorReviews } from "@/lib/types";
 import { ReviewCarousel, type PublishedReview } from "@/components/home/review-carousel";
 
-const ICONS = [Stethoscope, Department, Building2, Star] as const;
-
 type Metric = {
   value: string;
   label: string;
-  icon: typeof Stethoscope;
+  icon: LucideIcon;
 };
 
 function MetricCard({ metric }: { metric: Metric }) {
