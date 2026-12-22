@@ -19,16 +19,27 @@ type FeaturedDoctor = {
   clinicCity?: string;
 };
 
-async function loadFeatured(): Promise<FeaturedDoctor[]> {
+type FeaturedResult = {
+  doctors: FeaturedDoctor[];
+  error: string | null;
+};
+
+async function loadFeatured(): Promise<FeaturedResult> {
   const [doctorsResult, departmentsResult, clinicsResult] = await Promise.all([
-    serverGet<Doctor[]>(
-      `/api/doctors?limit=${DOCTOR_FETCH_LIMIT}&sort=newest`
-    ),
+    serverGet<Doctor[]>(`/api/doctors?limit=${DOCTOR_FETCH_LIMIT}&sort=newest`),
     serverGet<Department[]>("/api/departments"),
     serverGet<Clinic[]>("/api/clinics"),
   ]);
 
+  if (doctorsResult.error) {
+    return { doctors: [], error: doctorsResult.error };
+  }
+
   const doctors = doctorsResult.data ?? [];
+  if (doctors.length === 0) {
+    return { doctors: [], error: null };
+  }
+
   const departmentNameById = new Map(
     (departmentsResult.data ?? []).map((department) => [
       department.id,
@@ -39,14 +50,13 @@ async function loadFeatured(): Promise<FeaturedDoctor[]> {
     (clinicsResult.data ?? []).map((clinic) => [clinic.id, clinic])
   );
 
-  // Ratings come from a per-doctor endpoint, so resolve them in parallel.
   const ratings = await Promise.all(
     doctors.map((doctor) =>
       serverGet<DoctorReviews>(`/api/reviews/doctor/${doctor.id}`)
     )
   );
 
-  return doctors
+  const featured = doctors
     .map((doctor, index) => {
       const clinic = doctor.clinicIds
         .map((clinicId) => clinicById.get(clinicId))
@@ -68,20 +78,23 @@ async function loadFeatured(): Promise<FeaturedDoctor[]> {
       return (b.rating?.average ?? 0) - (a.rating?.average ?? 0);
     })
     .slice(0, FEATURED_COUNT);
+
+  return { doctors: featured, error: null };
 }
 
-function EmptyState() {
+function EmptyState({ error }: { error: string | null }) {
   return (
     <div className="rounded-2xl border border-dashed border-border bg-card p-12 text-center">
       <span className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
         <Stethoscope className="size-7" />
       </span>
       <h3 className="mt-4 text-lg font-bold text-foreground">
-        No verified specialists yet
+        {error ? "Doctors could not be loaded" : "No approved doctors available"}
       </h3>
       <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground">
-        Our clinical team is reviewing the first batch of doctor applications.
-        Check back shortly — new specialists are added every day.
+        {error
+          ? "The Medora API did not return doctor records. Please try again later."
+          : "There are currently no approved doctor profiles published in the Medora directory."}
       </p>
       <Link
         href="/doctors"
@@ -95,18 +108,19 @@ function EmptyState() {
 }
 
 async function FeaturedSpecialists() {
-  const featured = await loadFeatured();
+  const result = await loadFeatured();
+  const featured = result.doctors;
 
   if (featured.length === 0) {
     return (
       <section className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20">
         <SectionHeading
           eyebrow="Featured specialists"
-          title="Verified doctors, ready when you are"
-          description="Every specialist on Medora is credential-checked by our clinical advisory team before going live."
+          title="Approved doctors in Medora"
+          description="Doctor profiles shown here are retrieved from the live Medora API."
         />
         <div className="mt-10">
-          <EmptyState />
+          <EmptyState error={result.error} />
         </div>
       </section>
     );
@@ -118,8 +132,8 @@ async function FeaturedSpecialists() {
         <SectionHeading
           align="left"
           eyebrow="Featured specialists"
-          title="Top-rated doctors this week"
-          description="Credential-checked specialists, ranked by real patient feedback from completed consultations."
+          title="Patient-reviewed doctors"
+          description="Approved doctor profiles with their live clinic, fee and patient review information."
         />
 
         <Link
