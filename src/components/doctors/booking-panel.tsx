@@ -13,7 +13,6 @@ import { useAuth } from "@/providers/auth-provider";
 
 type BookingPanelProps = {
   doctorId: string;
-  doctorName: string;
   consultationFee: number;
   clinics: Array<{ id: string; name: string }>;
 };
@@ -31,7 +30,6 @@ function formatSlotDate(value: string): string {
 
 export function BookingPanel({
   doctorId,
-  doctorName,
   consultationFee,
   clinics,
 }: BookingPanelProps) {
@@ -211,7 +209,14 @@ export function BookingPanel({
             />
           </div>
 
-          {user?.role === "PATIENT" ? (
+          {!user ? (
+            <Link
+              href={"/login?next=" + encodeURIComponent("/doctors/" + doctorId)}
+              className="flex h-12 w-full items-center justify-center rounded-full bg-primary px-4 text-sm font-bold text-primary-foreground transition hover:bg-primary/90"
+            >
+              Sign in to book
+            </Link>
+          ) : user.role === "PATIENT" ? (
             <Button
               type="submit"
               disabled={booking.isPending || slots.length === 0 || !selectedSlotId}
@@ -225,12 +230,9 @@ export function BookingPanel({
               {booking.isPending ? "Booking..." : "Book selected slot"}
             </Button>
           ) : (
-            <Link
-              href={"/login?next=" + encodeURIComponent("/doctors/" + doctorId)}
-              className="flex h-12 w-full items-center justify-center rounded-full bg-primary px-4 text-sm font-bold text-primary-foreground transition hover:bg-primary/90"
-            >
-              Sign in to book
-            </Link>
+            <p className="rounded-lg bg-muted p-3 text-center text-xs leading-5 text-muted-foreground">
+              Please use a patient account to book an appointment.
+            </p>
           )}
         </form>
       )}
