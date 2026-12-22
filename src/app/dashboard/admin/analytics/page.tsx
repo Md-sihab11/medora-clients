@@ -39,12 +39,12 @@ export default function AdminAnalyticsPage() {
       : data ? (
         <>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            <StatCard title="Appointments" value={data.overview.totalAppointments.toLocaleString()} icon={CalendarDays} />
-            <StatCard title="Patients" value={data.overview.totalPatients.toLocaleString()} icon={Users} />
-            <StatCard title="Approved doctors" value={data.overview.approvedDoctors.toLocaleString()} icon={Activity} />
-            <StatCard title="Average doctor rating" value={data.overview.averageDoctorRating.toFixed(2)} icon={Star} />
-            <StatCard title="Reviews" value={data.overview.totalReviews.toLocaleString()} icon={Star} />
-            <StatCard title="Gross successful payments" value={money(data.revenue.total)} icon={Wallet} />
+            <StatCard label="Appointments" value={data.overview.totalAppointments.toLocaleString()} icon={CalendarDays} />
+            <StatCard label="Patients" value={data.overview.totalPatients.toLocaleString()} icon={Users} />
+            <StatCard label="Approved doctors" value={data.overview.approvedDoctors.toLocaleString()} icon={Activity} />
+            <StatCard label="Average doctor rating" value={data.overview.averageDoctorRating.toFixed(2)} icon={Star} />
+            <StatCard label="Reviews" value={data.overview.totalReviews.toLocaleString()} icon={Star} />
+            <StatCard label="Gross successful payments" value={money(data.revenue.total)} icon={Wallet} />
           </div>
 
           <section className="grid gap-6 xl:grid-cols-2">
