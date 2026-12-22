@@ -37,7 +37,7 @@ export default function PatientPaymentsPage() {
       queryKey: ["payments", "appointment", appointment.id],
       queryFn: () => api.get<AppointmentPaymentStatus>(`/api/payments/appointment/${appointment.id}`),
       retry: false,
-      refetchInterval: (query: { state: { data?: AppointmentPaymentStatus } }) => {
+      refetchInterval: (query) => {
         const status = query.state.data?.paymentStatus;
         return status === "PAID" || status === "FAILED" ? false : 2500;
       },
