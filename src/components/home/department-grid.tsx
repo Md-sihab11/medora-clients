@@ -43,7 +43,7 @@ async function DepartmentGrid() {
   );
 
   return (
-    <section className="border-y border-border bg-[var(--brand-tint)] py-16 sm:py-20 dark:bg-muted/40">
+    <section className="border-y border-border bg-[var(--brand-tint)] py-12 sm:py-16 dark:bg-muted/40">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <SectionHeading
           eyebrow="Browse by department"
@@ -60,7 +60,7 @@ async function DepartmentGrid() {
             The backend has no active departments published yet.
           </p>
         ) : (
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {visible.map((department, index) => {
             const { icon: Icon, tint } = resolveIcon(department);
             const count = counts[index]?.meta?.total;
@@ -69,14 +69,14 @@ async function DepartmentGrid() {
               <Link
                 key={department.id}
                 href={`/departments/${department.id}`}
-                className="group flex items-center gap-4 rounded-2xl border border-border bg-card p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5"
+                className="group flex items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5"
               >
-                <span className="relative size-14 shrink-0 overflow-hidden rounded-2xl bg-muted">
+                <span className="relative size-12 shrink-0 overflow-hidden rounded-xl bg-muted">
                   <SafeMediaImage
                     src={department.imageUrl}
                     alt={department.name}
                     sizes="56px"
-                    className="object-contain p-1"
+                    className="object-cover"
                     fallback={<span className={`flex size-full items-center justify-center ${tint}`}><Icon className="size-7" strokeWidth={1.9} /></span>}
                   />
                 </span>
@@ -113,14 +113,14 @@ async function DepartmentGrid() {
 
 function DepartmentGridFallback() {
   return (
-    <section className="border-y border-border bg-[var(--brand-tint)] py-16 sm:py-20 dark:bg-muted/40">
+    <section className="border-y border-border bg-[var(--brand-tint)] py-12 sm:py-16 dark:bg-muted/40">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="mx-auto h-10 w-72 rounded-lg bg-muted" />
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {Array.from({ length: 6 }).map((_, index) => (
             <div
               key={index}
-              className="h-24 animate-pulse rounded-2xl border border-border bg-card"
+              className="h-20 animate-pulse rounded-2xl border border-border bg-card"
             />
           ))}
         </div>

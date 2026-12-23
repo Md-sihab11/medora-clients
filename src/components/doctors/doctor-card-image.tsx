@@ -40,7 +40,7 @@ export function DoctorCardImage({
       fill
       unoptimized
       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 20vw"
-      className="object-contain object-center p-1 transition duration-500 group-hover:scale-[1.02]"
+      className="object-cover object-[center_25%] transition duration-500 group-hover:scale-[1.03]"
       onError={() => setFailedUrl(imageUrl)}
     />
   );

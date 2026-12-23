@@ -73,10 +73,10 @@ export function FeaturedSpecialistsCarousel({
           <article
             key={doctor.id}
             data-specialist-card
-            className="flex min-w-0 basis-[88%] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lg sm:basis-[calc((100%-1rem)/2)] lg:basis-[calc((100%-2rem)/3)] xl:basis-[calc((100%-3rem)/4)]"
+            className="flex min-w-0 basis-[82%] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lg sm:basis-[calc((100%-1rem)/2)] lg:basis-[calc((100%-3rem)/4)] xl:basis-[calc((100%-3rem)/4)]"
           >
             <Link href={"/doctors/" + doctor.id} className="group flex h-full flex-col">
-              <div className="relative h-36 overflow-hidden bg-muted sm:h-40">
+              <div className="relative h-32 overflow-hidden bg-muted sm:h-36">
                 <DoctorCardImage
                   src={doctor.avatarUrl}
                   alt={doctor.name}

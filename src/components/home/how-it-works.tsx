@@ -53,28 +53,28 @@ export function HowItWorks() {
         </p>
       </div>
 
-      <ol className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <ol className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {STEPS.map((step, index) => {
           const Icon = step.icon;
 
           return (
             <li
               key={step.title}
-              className="relative flex h-full flex-col rounded-2xl border border-border bg-card p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/5"
+              className="relative flex h-full flex-col rounded-2xl border border-border bg-card p-4 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/5"
             >
-              <span className="absolute right-5 top-5 text-5xl font-extrabold text-primary/10">
+              <span className="absolute right-4 top-4 text-4xl font-extrabold text-primary/10">
                 {String(index + 1).padStart(2, "0")}
               </span>
 
-              <span className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                <Icon className="size-6" strokeWidth={2} />
+              <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <Icon className="size-5" strokeWidth={2} />
               </span>
 
-              <h3 className="mt-5 text-lg font-bold text-foreground">
+              <h3 className="mt-4 text-base font-bold text-foreground">
                 {step.title}
               </h3>
 
-              <p className="mt-2 text-sm leading-6 text-muted-foreground">
+              <p className="mt-1.5 text-xs leading-5 text-muted-foreground">
                 {step.description}
               </p>
 
