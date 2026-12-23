@@ -10,6 +10,7 @@ import {
   HeartHandshake,
   ShieldCheck,
   Sparkles,
+  Stethoscope,
   Target,
   Users,
 } from "lucide-react";
