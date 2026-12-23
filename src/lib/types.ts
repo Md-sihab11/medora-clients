@@ -139,9 +139,11 @@ export type Payment = {
 
 export type AppointmentPaymentStatus = {
   appointmentId: string;
+  appointmentStatus: AppointmentStatus;
   paymentStatus: "PAID" | "PENDING" | "FAILED" | "NOT_STARTED";
   payment: {
     paymentId: string;
+    transactionId: string | null;
     amount: number;
     currency: string;
     paidAt: string | null;
@@ -213,6 +215,7 @@ export type AdminPayment = {
   amount: number;
   currency: string;
   status: "PENDING" | "SUCCEEDED" | "FAILED";
+  transactionId: string | null;
   createdAt: string;
   updatedAt: string;
   paidAt: string | null;

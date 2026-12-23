@@ -6,12 +6,15 @@ import Link from "next/link";
 import { AlertCircle, ArrowRight, CheckCircle2, Clock3, CreditCard, RefreshCw, XCircle } from "lucide-react";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
+import { StatusBadge } from "@/components/dashboard/status-badge";
 
 type PaymentStatusResponse = {
   appointmentId: string;
+  appointmentStatus: "BOOKED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
   paymentStatus: "PAID" | "PENDING" | "FAILED" | "NOT_STARTED";
   payment: {
     paymentId: string;
+    transactionId: string | null;
     amount: number;
     currency: string;
     paidAt: string | null;
@@ -82,7 +85,10 @@ export function PaymentStatusReturn({ mode }: Props) {
     tone = "border-rose-300/40 bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-300";
   } else if (isPaid) {
     title = "Payment confirmed";
-    description = "The Medora backend reports that this appointment has been paid.";
+    description =
+      payment?.appointmentStatus === "BOOKED"
+        ? "Your payment is confirmed. Your appointment is now awaiting the admin's decision."
+        : "Your payment is confirmed. You can review the latest appointment status in your dashboard.";
     Icon = CheckCircle2;
     tone = "border-emerald-300/40 bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300";
   } else if (isFailed) {
@@ -116,8 +122,9 @@ export function PaymentStatusReturn({ mode }: Props) {
           <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Backend payment record</p>
           <dl className="mt-3 grid gap-3 sm:grid-cols-2">
             <div><dt className="text-xs text-muted-foreground">Amount</dt><dd className="mt-1 text-sm font-bold text-foreground">{formatMoney(payment.payment.amount, payment.payment.currency)}</dd></div>
-            <div><dt className="text-xs text-muted-foreground">Payment status</dt><dd className="mt-1 text-sm font-bold text-foreground">{payment.paymentStatus}</dd></div>
-            <div><dt className="text-xs text-muted-foreground">Payment reference</dt><dd className="mt-1 break-all font-mono text-xs text-foreground">{payment.payment.paymentId}</dd></div>
+            <div><dt className="text-xs text-muted-foreground">Payment status</dt><dd className="mt-1 text-sm font-bold text-foreground">{isPaid ? "Payment confirmed" : payment.paymentStatus}</dd></div>
+            <div><dt className="text-xs text-muted-foreground">Stripe transaction reference</dt><dd className="mt-1 break-all font-mono text-xs text-foreground">{payment.payment.transactionId ?? payment.payment.paymentId}</dd></div>
+            {isPaid ? <div><dt className="text-xs text-muted-foreground">Appointment decision</dt><dd className="mt-1"><StatusBadge status={payment.appointmentStatus} label={payment.appointmentStatus === "BOOKED" ? "Pending admin decision" : undefined} /></dd></div> : null}
             <div><dt className="text-xs text-muted-foreground">Paid at</dt><dd className="mt-1 text-sm text-foreground">{payment.payment.paidAt ? formatDate(payment.payment.paidAt) : "Not confirmed yet"}</dd></div>
           </dl>
         </div>

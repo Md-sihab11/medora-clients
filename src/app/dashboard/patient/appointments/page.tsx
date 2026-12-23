@@ -248,9 +248,19 @@ export default function PatientAppointmentsPage() {
                             <h3 className="truncate text-sm font-bold text-foreground">
                               {doctor?.name ?? "Medora specialist"}
                             </h3>
-                            <StatusBadge status={appointment.status} />
+                            <StatusBadge
+                              status={appointment.status}
+                              label={
+                                appointment.status === "BOOKED" && appointment.paymentStatus === "PAID"
+                                  ? "Pending admin decision"
+                                  : undefined
+                              }
+                            />
                             {appointment.paymentStatus !== "NOT_INTEGRATED" ? (
-                              <StatusBadge status={appointment.paymentStatus} />
+                              <StatusBadge
+                                status={appointment.paymentStatus}
+                                label={appointment.paymentStatus === "PAID" ? "Payment confirmed" : undefined}
+                              />
                             ) : null}
                           </div>
 
