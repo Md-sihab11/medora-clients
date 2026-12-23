@@ -24,6 +24,7 @@ import { useAuth } from "@/lib/auth";
 import type { AuthUser } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { GoogleOAuthButton } from "@/components/auth/google-oauth-button";
 
 const registerSchema = z
   .object({
@@ -301,6 +302,20 @@ function RegisterForm() {
           your license and qualifications.
         </p>
       </form>
+
+      {role === "PATIENT" ? (
+        <>
+          <div className="my-6 flex items-center gap-3">
+            <span className="h-px flex-1 bg-border" />
+            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">or</span>
+            <span className="h-px flex-1 bg-border" />
+          </div>
+          <GoogleOAuthButton />
+          <p className="mt-2 text-center text-xs text-muted-foreground">
+            Google registration creates a patient account.
+          </p>
+        </>
+      ) : null}
 
       <p className="mt-8 text-center text-sm text-muted-foreground">
         Already have an account?{" "}
