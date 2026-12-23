@@ -266,6 +266,38 @@ export default async function AboutPage() {
           </div>
         </div>
       </section>
+
+      {/* Clinical advisory and governance */}
+      <section className="border-y border-border bg-[var(--brand-tint)] py-16 sm:py-20 dark:bg-muted/40">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-primary">
+            <ShieldCheck className="size-4" /> Clinical oversight
+          </span>
+          <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-[var(--brand-ink)] dark:text-foreground">
+            A transparent clinical review process
+          </h2>
+          <p className="mt-3 max-w-3xl text-sm leading-7 text-muted-foreground">
+            Medora currently publishes verified specialist profiles and records administrator credential-review decisions. Named medical advisory-board members are not listed in this release; the platform does not invent clinical identities or affiliations.
+          </p>
+          <div className="mt-8 grid gap-5 md:grid-cols-3">
+            <article className="rounded-2xl border border-border bg-card p-6">
+              <ShieldCheck className="size-6 text-primary" />
+              <h3 className="mt-4 font-bold text-foreground">Credential review</h3>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">An administrator checks the submitted licence number, certificate scan, qualifications and professional profile before publication.</p>
+            </article>
+            <article className="rounded-2xl border border-border bg-card p-6">
+              <Stethoscope className="size-6 text-primary" />
+              <h3 className="mt-4 font-bold text-foreground">Verified specialists</h3>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">Only approved and active doctor profiles are included in public discovery and appointment booking.</p>
+            </article>
+            <article className="rounded-2xl border border-border bg-card p-6">
+              <HeartHandshake className="size-6 text-primary" />
+              <h3 className="mt-4 font-bold text-foreground">Patient feedback</h3>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">Eligible completed appointments can produce patient reviews, which contribute to visible doctor ratings and platform feedback.</p>
+            </article>
+          </div>
+        </div>
+      </section>
     </>
   );
 }
