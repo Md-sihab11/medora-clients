@@ -136,6 +136,7 @@ function LoginForm() {
       account_not_found: "No account exists for this category yet. Please sign up first.",
       account_unavailable: "This account cannot sign in right now. Contact Medora support if the issue continues.",
       admin_signup_disabled: "Admin accounts are created by an authorized administrator. Public admin signup is disabled.",
+      admin_google_disabled: "Admin accounts use provisioned email and password credentials. Google sign-in is disabled for Admin.",
     };
 
     toast.error("Google sign-in failed", {
@@ -257,7 +258,13 @@ function LoginForm() {
         <span className="h-px flex-1 bg-border" />
       </div>
 
-      <GoogleOAuthButton role={role} mode="login" />
+      {role === "ADMIN" ? (
+        <p className="rounded-xl border border-border bg-muted/40 p-3 text-center text-xs leading-5 text-muted-foreground">
+          Admin accounts use credentials issued by Medora. Google sign-in is disabled for administrators.
+        </p>
+      ) : (
+        <GoogleOAuthButton role={role} mode="login" />
+      )}
 
       <p className="mt-8 text-center text-sm text-muted-foreground">
         New to Medora?{" "}
