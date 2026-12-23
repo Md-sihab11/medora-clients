@@ -204,6 +204,9 @@ function RegisterForm() {
             ? "Google creates your account first. Next, complete your professional profile and submit it for verification."
             : "Google sign-up creates a patient account."}
         </p>
+        <p className="text-center text-[11px] text-muted-foreground">
+          Admin accounts are provisioned separately. Public admin signup is not available.
+        </p>
       </div>
 
       <div className="my-6 flex items-center gap-3">
