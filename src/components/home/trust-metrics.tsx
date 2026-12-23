@@ -15,6 +15,39 @@ type Metric = {
   icon: LucideIcon;
 };
 
+const DEMO_REVIEWS: PublishedReview[] = [
+  {
+    id: "demo-review-01",
+    comment:
+      "Finding a specialist feels straightforward. The profile layout makes it easier to understand qualifications and clinic details before taking the next step.",
+    rating: 5,
+    createdAt: "",
+    reviewerName: "Demo visitor 01",
+    doctorName: "Example specialist profile",
+    isDemo: true,
+  },
+  {
+    id: "demo-review-02",
+    comment:
+      "Having consultation fees and clinic information together makes comparing available options much clearer.",
+    rating: 5,
+    createdAt: "",
+    reviewerName: "Demo visitor 02",
+    doctorName: "Example specialist profile",
+    isDemo: true,
+  },
+  {
+    id: "demo-review-03",
+    comment:
+      "The booking journey is easy to follow. I can browse doctors first and check appointment availability before deciding.",
+    rating: 5,
+    createdAt: "",
+    reviewerName: "Demo visitor 03",
+    doctorName: "Example specialist profile",
+    isDemo: true,
+  },
+];
+
 function MetricCard({ metric }: { metric: Metric }) {
   const Icon = metric.icon;
   return (
@@ -74,6 +107,8 @@ export async function TrustMetrics() {
   const doctorCount = doctorsResult.error
     ? null
     : doctorsResult.meta?.total ?? doctors.length;
+  const showingDemoReviews = reviews.length === 0;
+  const displayedReviews = showingDemoReviews ? DEMO_REVIEWS : reviews.slice(0, 8);
 
   const metrics: Metric[] = [
     { value: doctorCount === null ? "—" : doctorCount.toLocaleString(), label: "Approved specialists", icon: Stethoscope },
@@ -94,12 +129,21 @@ export async function TrustMetrics() {
           <div className="flex flex-col gap-3 text-center">
             <span className="inline-flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-emerald-300">
               <span className="h-px w-6 bg-emerald-400/50" aria-hidden="true" />
-              Published patient reviews
+              {showingDemoReviews ? "Demo testimonials" : "Published patient reviews"}
               <span className="h-px w-6 bg-emerald-400/50" aria-hidden="true" />
             </span>
-            <h2 className="mx-auto max-w-2xl text-3xl font-extrabold tracking-tight text-white sm:text-4xl">Feedback from real consultations</h2>
+            <h2 className="mx-auto max-w-2xl text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+              {showingDemoReviews
+                ? "A preview of the Medora care experience"
+                : "Feedback from real consultations"}
+            </h2>
+            {showingDemoReviews ? (
+              <p className="mx-auto max-w-xl text-sm leading-6 text-emerald-50/60">
+                These are illustrative sample reviews for demonstration only. They are not submitted by real patients.
+              </p>
+            ) : null}
           </div>
-          <ReviewCarousel reviews={reviews.slice(0, 8)} />
+          <ReviewCarousel reviews={displayedReviews} />
         </div>
         {(doctorsResult.error || departmentsResult.error || clinicsResult.error) ? (
           <p className="mt-8 text-center text-xs text-emerald-50/60">Some directory metrics could not be loaded from the backend.</p>
