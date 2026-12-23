@@ -35,6 +35,7 @@ const PATIENT_NAV: NavGroup[] = [
     label: "Care",
     items: [
       { label: "My Appointments", href: "/dashboard/patient/appointments", icon: CalendarDays },
+      { label: "Saved Specialists", href: "/dashboard/patient/saved", icon: Stethoscope },
       { label: "Payments & Receipts", href: "/dashboard/patient/payments", icon: CreditCard },
       { label: "Prescriptions", href: "/dashboard/patient/prescriptions", icon: Pill },
     ],

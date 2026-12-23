@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import type { Doctor } from "@/lib/types";
 import { DoctorCardImage } from "@/components/doctors/doctor-card-image";
+import { FavoriteButton } from "@/components/doctors/favorite-button";
 
 export function formatFee(fee: number): string {
   return new Intl.NumberFormat("en-BD", {
@@ -52,6 +53,9 @@ export function DoctorCard({
           alt={doctor.name}
           fallbackText={initials(doctor.name)}
         />
+        <div className="absolute left-3 top-3 z-10">
+          <FavoriteButton doctorId={doctor.id} compact />
+        </div>
         {doctor.verificationStatus === "APPROVED" ? (
           <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-card/95 px-3 py-1.5 text-xs font-bold text-primary shadow-sm">
             <BadgeCheck className="size-4" />
