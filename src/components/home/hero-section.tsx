@@ -6,7 +6,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   BadgeCheck,
-  CalendarCheck,
   CalendarDays,
   CheckCircle2,
   Clock3,
