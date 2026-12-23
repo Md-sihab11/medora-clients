@@ -1,149 +1,107 @@
-# medora.
+# Medora
 
-Frontend for the **Medora** telehealth platform — find verified specialists, inspect real consultation slots, book in-person or video consultations, pay with Stripe and keep every prescription in one organised record.
+Next.js frontend for **Medora**, a role-based specialist care booking platform. Patients can discover specialists, inspect real availability, book appointments, pay with Stripe, view prescriptions and save preferred doctors. Doctors manage their slots and consultation queue. Admins manage users, doctor verification, catalogue, payments and support.
 
-Built with **Next.js 16 (App Router + Cache Components)**, **Tailwind v4**, **shadcn/ui (Base UI)**, **TanStack Query**, **React Hook Form + Zod**, **next-themes** and **Sonner**.
+**Live application:** https://medora-client-one.vercel.app  
+**Backend API:** https://medora-server-b7vc.onrender.com
 
----
+## Demo credentials
 
-## Quick start
+| Role | Email | Password | Provisioning |
+|---|---|---|---|
+| Admin | `admin@caresync.com` | `Admin@1234` | Backend Admin seed using `ADMIN_*` |
+| Doctor / Operator | `demo.arif.cardiology@medora.test` | `Demo@1234` | Backend `npm run demo:seed` |
+| Patient | `demo.patient@medora.test` | `Demo@1234` | Backend `npm run demo:patient` |
 
-```bash
-npm install
-npm run dev        # http://localhost:3000
-```
+These are assignment/demo credentials. They work only after their accounts have been created in the MongoDB database used by the live backend. Seed scripts do not overwrite an existing Admin or Patient password. Do not use them as production credentials.
 
-Production build:
+## Main features
 
-```bash
-npm run build
-npm start
-```
+### Public pages
+- Animated hero and specialist/city search.
+- Backend-driven featured doctors, departments, reviews and trust metrics.
+- Doctor directory with search, clinic/city, department, fee and experience filters.
+- Doctor profile, qualifications, clinic details and live appointment availability.
+- About, How It Works, contact enquiries, clinic phones/map and AI Health Assistant.
+- Light/dark theme with persistent preference.
 
-Type checking and linting:
+### Patient dashboard
+- Upcoming/completed/cancelled appointments and payment state.
+- Stripe checkout and downloadable paid PDF receipts.
+- Prescription history.
+- Save/remove specialists and manage the wishlist.
+- Authenticated support tickets.
 
-```bash
-npx tsc --noEmit
-npm run lint
-```
+### Doctor / Operator dashboard
+- Create/edit/delete future slots with consultation fee and In-Person/Online mode.
+- Patient queue, attendance, In Progress/Completed/Cancelled progress.
+- Previous completed Medora visit reasons and consultation notes.
+- Consultation notes saved to backend and downloadable.
+- Digital prescription creation.
+- Doctor-scoped analytics for appointments, ratings and gross successful payments.
 
-## Environment
+### Admin dashboard
+- Verify doctor applications and inspect licence/certificate upload.
+- Suspend/reactivate users and change Patient/Doctor roles.
+- Manage departments and clinics.
+- Monitor appointments, transactions, platform analytics and support tickets.
+- Review public contact enquiries and save replies.
 
-`.env` holds **client-safe** values only — no database, JWT or payment secrets ever live in this repo:
+## Tech stack
 
-```bash
-# Server-side only: target of the /api/:path* rewrite (never NEXT_PUBLIC)
-API_URL=https://medora-server-b7vc.onrender.com
+Next.js App Router, React, TypeScript, Tailwind CSS, shadcn/ui, TanStack Query, React Hook Form/Zod, next-themes, Sonner, Express API and MongoDB Atlas.
 
-# Public browser key for direct avatar uploads
-NEXT_PUBLIC_IMGBB_API_KEY=
-```
+## Local setup
 
-> `API_URL` is read by `next.config.ts` at boot. Change it and restart the dev server — rewrites are not hot-reloaded.
+1. Clone this repository and install:
 
-## Architecture
+   ```bash
+   npm ci
+   ```
 
-```
-Browser ── same-origin /api/* ──▶ Next.js rewrite (next.config.ts)
-                                        │
-                                        ▼
-                                  API_URL (Express + MongoDB)
-```
+2. Create `.env.local` from `.env.example`:
 
-- The browser **never** talks to the backend origin directly, so the JWT session cookie stays first-party and there is zero CORS setup.
-- All API responses use one envelope: `{ success, message, data?, meta? }` — unwrapped by `src/lib/api.ts` (`apiFetch` / `apiList`).
-- Auth is an **HttpOnly cookie**; the session is read once per load by `AuthProvider` (`src/providers/auth-provider.tsx`) and shared through `useAuth()`.
+   ```bash
+   API_URL=https://medora-server-b7vc.onrender.com
+   NEXT_PUBLIC_IMGBB_API_KEY=
+   ```
 
-### Data fetching conventions
+   `API_URL` is the server-side destination for the `/api/*` rewrite in `next.config.ts`. The browser always calls same-origin `/api/*`, keeping the JWT cookie first-party. ImgBB's browser upload key is public; never put database, JWT, Google or Stripe secrets in this frontend repository.
 
-| Surface | Strategy |
-|---|---|
-| Public pages (`/`, `/doctors`, `/departments`, …) | Server Components + `serverGet`, streaming inside `<Suspense>` |
-| Session pages (dashboards, profile) | Client Components + TanStack Query hooks in `src/lib/hooks/` |
-| Mutations | `useMutation` → invalidate the feature's query key → Sonner toast |
+3. Start the frontend:
 
-Cache Components requires anything that reads `usePathname`, cookies or `searchParams` at render time to sit inside a `<Suspense>` boundary — the root, public and dashboard layouts all provide one.
+   ```bash
+   npm run dev
+   ```
 
-## Structure
+4. Open http://localhost:3000. The backend must be running with its own environment configured.
 
-```
-src/
-├─ app/
-│  ├─ (public)/          home, doctors, departments, clinics, about, how-it-works, contact, ai-assistant
-│  ├─ (auth)/            login, register (split brand panel layout)
-│  ├─ dashboard/         patient / operator (doctor) / admin areas behind a role guard
-│  ├─ payment/           Stripe redirect targets: success | cancel | fail
-│  └─ profile/           profile settings + specialist application
-├─ components/
-│  ├─ home/  doctors/  contact/  payment/  profile/  ai-assistant/
-│  ├─ dashboard/         shell, stat card, status badge, confirm dialog
-│  ├─ layout/            header, footer, theme toggle
-│  ├─ shared/            section heading, page header, empty state
-│  └─ ui/                shadcn/Base UI primitives
-├─ lib/
-│  ├─ api.ts             envelope unwrappers + ApiError
-│  ├─ server-api.ts      failure-tolerant fetch for Server Components
-│  ├─ hooks/             one React Query module per feature
-│  ├─ types.ts           shared domain types mirroring the API
-│  └─ dashboard-nav.ts   role → navigation map
-└─ providers/            theme, auth, query client, toaster
-```
-
-## Design system
-
-- **Brand:** `medora.` wordmark, deep teal `#07574d` chrome, teal primary token.
-- **Theme:** light/dark via `next-themes`, persisted; all colours use semantic tokens (`bg-card`, `text-muted-foreground`, `--brand-tint`, …) so nothing breaks in dark mode.
-- **Statuses:** one source of truth — `StatusBadge` + `STATUS_MAP` in `src/components/dashboard/status-badge.tsx`.
-  - Appointments `BOOKED | COMPLETED | CANCELLED`
-  - Payments `NOT_INTEGRATED | PENDING | PAID | FAILED`
-  - Verification `PENDING_REVIEW | APPROVED | REJECTED`
-  - Tickets `OPEN | IN_PROGRESS | RESOLVED | CLOSED`
-- **Feedback:** Sonner toasts only. `window.alert/confirm/prompt` are never used — confirmations go through `ConfirmDialog`.
-
-## Backend API
-
-The Express/MongoDB server lives in a separate repository (`Medora-Server`). Its `docs/API_REFERENCE.md` is the source of truth for every endpoint this client calls. Endpoints used here include:
-
-```
-POST /api/auth/register | /api/auth/login | /api/auth/logout     GET /api/auth/me
-GET/PATCH /api/users/me
-GET /api/departments · POST/PATCH (admin)      GET /api/clinics · POST/PATCH (admin)
-GET /api/doctors · POST /api/doctors/apply · GET /api/doctors/me
-GET /api/admin/doctors/pending · PATCH /api/admin/doctors/:id/review
-GET /api/availability · POST/PATCH/DELETE · GET /api/availability/me
-POST /api/appointments · GET /api/appointments/me · PATCH /api/appointments/:id/status
-POST /api/payments/checkout · GET /api/payments/appointment/:id
-GET /api/admin/payments
-POST /api/prescriptions · GET /api/prescriptions/me
-POST /api/reviews · GET /api/reviews/doctor/:id
-POST /api/ai/triage · POST /api/ai/match-doctors
-POST/GET /api/support/tickets · GET/PATCH /api/admin/support/tickets
-GET /api/admin/users · PATCH /api/admin/users/:id/status
-GET /api/admin/appointments · GET /api/analytics/operator
-```
-
-### Known backend gaps
-
-These are tracked in the backend repo; the UI degrades gracefully until they land:
-
-| Gap | Current UI behaviour |
-|---|---|
-| `GET /api/doctors/:id` | Doctor profiles are found from the public list (first 50 results) until a detail endpoint is added |
-| Patient details in `GET /api/appointments/me` | Backend now returns a nested `patient` object with name and avatar; dashboard screens still need to consume it |
-| `/api/analytics/operator` is admin-only | Non-admins see an "admin only" notice |
-| Google OAuth | Button shows a "coming soon" toast |
-| No `GET /api/payments/me` | Patient history derived from appointments |
-
-## Payments
-
-Checkout is **Stripe**: `POST /api/payments/checkout` returns a hosted URL, and payment state is confirmed by the **signed webhook**, never by the redirect page. Success/cancel/fail screens at `/payment/*` only explain what happened.
-
-## Scripts
+## Useful commands
 
 | Command | Purpose |
 |---|---|
-| `npm run dev` | Development server with Turbopack |
+| `npm run dev` | Local development |
 | `npm run build` | Production build |
-| `npm start` | Serve the production build |
-| `npm run lint` | ESLint |
+| `npm start` | Serve production build |
 | `npx tsc --noEmit` | Type check |
+| `npm run lint` | ESLint |
+
+## Architecture
+
+The browser makes same-origin `/api/*` requests. Next.js rewrites them to the Express API using `API_URL`. This avoids browser-to-backend CORS and keeps the HttpOnly JWT session cookie first-party.
+
+- Public pages use Server Components and `serverGet`.
+- Authenticated dashboards use TanStack Query hooks in `src/lib/hooks`.
+- Mutations invalidate feature query keys and use Sonner feedback.
+- Shared UI is organised under `src/components`, with separate dashboard shells for Patient, Doctor and Admin.
+
+## Important limitations
+
+- Online mode is saved to the slot/appointment; no video-conferencing room/provider is integrated yet.
+- Payment receipt PDFs are generated in the browser from backend-confirmed paid receipt details.
+- Public contact replies are stored in the Admin inbox; automatic email delivery is not configured.
+- Named clinical advisers, formal partner agreements, a central hotline and social profile URLs need project-owner verified information.
+
+## Security
+
+Never commit secrets. The frontend should contain only the API rewrite target and public upload key. Authentication, authorization, payment amount calculation, payment state transitions and ownership validation are enforced by the backend.
