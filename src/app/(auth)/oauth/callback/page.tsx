@@ -13,6 +13,14 @@ export default function GoogleOAuthCallbackPage() {
     if (isLoading) return;
 
     if (user) {
+      const params = new URLSearchParams(window.location.search);
+      const requestedRole = params.get("role");
+      const mode = params.get("mode");
+      if (mode === "signup" && requestedRole === "doctor" && user.role === "PATIENT") {
+        router.replace("/profile?apply=1");
+        return;
+      }
+
       router.replace(dashboardPathFor(user.role));
       return;
     }

@@ -191,9 +191,21 @@ function RegisterForm() {
       </p>
 
       <div className="mt-6">
-        <GoogleOAuthButton />
+        <RolePicker
+          value={role}
+          onChange={(next) => setValue("role", next, { shouldValidate: true })}
+        />
+      </div>
+
+      <div className="mt-5">
+        <GoogleOAuthButton role={role} mode="signup" />
         <p className="mt-2 text-center text-xs text-muted-foreground">
-          Google sign-up creates a patient account. Specialists can register using the form below.
+          {role === "DOCTOR"
+            ? "Google creates your account first. Next, complete your professional profile and submit it for verification."
+            : "Google sign-up creates a patient account."}
+        </p>
+        <p className="text-center text-[11px] text-muted-foreground">
+          Admin accounts are provisioned separately. Public admin signup is not available.
         </p>
       </div>
 
@@ -204,7 +216,6 @@ function RegisterForm() {
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-4" noValidate>
-        <RolePicker value={role} onChange={(next) => setValue("role", next, { shouldValidate: true })} />
 
         <div>
           <label htmlFor="name" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted-foreground">
