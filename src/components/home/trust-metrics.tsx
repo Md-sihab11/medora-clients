@@ -18,10 +18,10 @@ type Metric = {
 function MetricCard({ metric }: { metric: Metric }) {
   const Icon = metric.icon;
   return (
-    <div className="flex flex-col items-center gap-2 rounded-2xl border border-white/10 bg-white/5 p-6 text-center backdrop-blur-sm">
-      <span className="flex size-11 items-center justify-center rounded-xl bg-white/10 text-emerald-300"><Icon className="size-5" /></span>
-      <p className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">{metric.value}</p>
-      <p className="text-xs font-semibold uppercase tracking-wider text-emerald-100/70">{metric.label}</p>
+    <div className="flex flex-col items-center gap-1.5 rounded-2xl border border-white/10 bg-white/5 p-4 text-center backdrop-blur-sm">
+      <span className="flex size-11 items-center justify-center rounded-xl bg-white/10 text-emerald-300"><Icon className="size-4" /></span>
+      <p className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">{metric.value}</p>
+      <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-100/70">{metric.label}</p>
     </div>
   );
 }
@@ -87,7 +87,7 @@ export async function TrustMetrics() {
       <div aria-hidden="true" className="pointer-events-none absolute -left-24 top-0 h-72 w-72 rounded-full bg-emerald-500/20 blur-3xl" />
       <div aria-hidden="true" className="pointer-events-none absolute -right-20 bottom-0 h-72 w-72 rounded-full bg-teal-400/10 blur-3xl" />
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {metrics.map((metric) => <MetricCard key={metric.label} metric={metric} />)}
         </div>
         <div className="mt-16">

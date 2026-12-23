@@ -104,7 +104,7 @@ async function FeaturedSpecialists() {
 
   if (featured.length === 0) {
     return (
-      <section className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20">
+      <section className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16">
         <SectionHeading
           eyebrow="Featured specialists"
           title="Approved doctors in Medora"
@@ -118,7 +118,7 @@ async function FeaturedSpecialists() {
   }
 
   return (
-    <section className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20">
+    <section className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <SectionHeading
           align="left"
@@ -143,7 +143,7 @@ async function FeaturedSpecialists() {
 
 export function FeaturedSpecialistsFallback() {
   return (
-    <section className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20">
+    <section className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16">
       <div className="h-10 w-72 rounded-lg bg-muted" />
       <div className="mt-10 flex gap-4 overflow-hidden">
         {Array.from({ length: 6 }).map((_, index) => (
