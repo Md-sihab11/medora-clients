@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -13,6 +13,7 @@ import { useAuth, dashboardPathFor } from "@/lib/auth";
 import type { AuthUser } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { GoogleOAuthButton } from "@/components/auth/google-oauth-button";
 
 const loginSchema = z.object({
   email: z
@@ -32,40 +33,6 @@ function safeNext(value: string | null): string | null {
   return value;
 }
 
-function GoogleButton() {
-  return (
-    <button
-      type="button"
-      onClick={() =>
-        toast.info("Google Sign-in coming soon", {
-          description: "Google OAuth will be enabled once the backend adds it.",
-        })
-      }
-      className="flex w-full items-center justify-center gap-3 rounded-xl border border-border bg-card px-4 py-3 text-sm font-bold text-foreground transition hover:bg-muted"
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4">
-        <path
-          fill="#4285F4"
-          d="M23.52 12.27c0-.85-.08-1.67-.22-2.45H12v4.63h6.46a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.58-5.17 3.58-8.8z"
-        />
-        <path
-          fill="#34A853"
-          d="M12 24c3.24 0 5.96-1.07 7.94-2.91l-3.88-3c-1.07.72-2.45 1.15-4.06 1.15-3.13 0-5.78-2.11-6.72-4.96H1.26v3.09A11.99 11.99 0 0 0 12 24z"
-        />
-        <path
-          fill="#FBBC05"
-          d="M5.28 14.28A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.28V6.63H1.26A11.99 11.99 0 0 0 0 12c0 1.94.46 3.77 1.26 5.37l4.02-3.09z"
-        />
-        <path
-          fill="#EA4335"
-          d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.44-3.44A11.98 11.98 0 0 0 1.26 6.63l4.02 3.09C6.22 6.87 8.87 4.75 12 4.75z"
-        />
-      </svg>
-      Continue with Google
-    </button>
-  );
-}
-
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -81,6 +48,23 @@ function LoginForm() {
     resolver: zodResolver(loginSchema),
     defaultValues: { email: "", password: "" },
   });
+
+  useEffect(() => {
+    const oauthError = searchParams.get("oauth_error");
+    if (!oauthError) return;
+
+    const descriptions: Record<string, string> = {
+      cancelled: "Google sign-in was cancelled.",
+      not_configured: "Google sign-in is not configured on the server yet.",
+      invalid_state: "The sign-in session expired. Please try again.",
+      unverified_email: "Google did not return a verified email address.",
+      failed: "Google could not complete sign-in. Please try again.",
+    };
+
+    toast.error("Google sign-in failed", {
+      description: descriptions[oauthError] ?? "Please try again.",
+    });
+  }, [searchParams]);
 
   const onSubmit = async (values: LoginValues) => {
     setSubmitting(true);
@@ -189,7 +173,7 @@ function LoginForm() {
         <span className="h-px flex-1 bg-border" />
       </div>
 
-      <GoogleButton />
+      <GoogleOAuthButton />
 
       <p className="mt-8 text-center text-sm text-muted-foreground">
         New to Medora?{" "}
