@@ -7,7 +7,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
-import { Eye, EyeOff, Loader2, Lock, LogIn, Mail } from "lucide-react";
+import { Eye, EyeOff, Loader2, Lock, LogIn, Mail, ShieldCheck, Stethoscope, UserRound } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
 import { useAuth, dashboardPathFor } from "@/lib/auth";
 import type { AuthUser } from "@/lib/types";
@@ -25,6 +25,78 @@ const loginSchema = z.object({
 });
 
 type LoginValues = z.infer<typeof loginSchema>;
+type AccountRole = "PATIENT" | "DOCTOR" | "ADMIN";
+
+function AccountRolePicker({
+  value,
+  onChange,
+}: {
+  value: AccountRole;
+  onChange: (role: AccountRole) => void;
+}) {
+  const options = [
+    {
+      value: "PATIENT" as const,
+      title: "Patient",
+      description: "Book care and manage appointments",
+      icon: UserRound,
+    },
+    {
+      value: "DOCTOR" as const,
+      title: "Care Provider",
+      description: "Manage your profile and consultations",
+      icon: Stethoscope,
+    },
+    {
+      value: "ADMIN" as const,
+      title: "Admin",
+      description: "Manage the Medora platform",
+      icon: ShieldCheck,
+    },
+  ];
+
+  return (
+    <fieldset>
+      <legend className="mb-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+        Sign in as
+      </legend>
+      <div className="grid gap-2 sm:grid-cols-3">
+        {options.map((option) => {
+          const Icon = option.icon;
+          const active = value === option.value;
+
+          return (
+            <button
+              key={option.value}
+              type="button"
+              onClick={() => onChange(option.value)}
+              aria-pressed={active}
+              className={`rounded-xl border p-3 text-left transition ${
+                active
+                  ? "border-primary bg-primary/5 ring-2 ring-primary/20"
+                  : "border-border bg-card hover:border-primary/40"
+              }`}
+            >
+              <span
+                className={`flex size-8 items-center justify-center rounded-lg ${
+                  active ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
+                }`}
+              >
+                <Icon className="size-4" />
+              </span>
+              <span className="mt-2 block text-sm font-bold text-foreground">
+                {option.title}
+              </span>
+              <span className="mt-1 block text-[11px] leading-4 text-muted-foreground">
+                {option.description}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
 
 /** Only allow same-origin relative redirects. */
 function safeNext(value: string | null): string | null {
@@ -39,6 +111,7 @@ function LoginForm() {
   const { refresh } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [role, setRole] = useState<AccountRole>("PATIENT");
 
   const {
     register,
@@ -59,6 +132,10 @@ function LoginForm() {
       invalid_state: "The sign-in session expired. Please try again.",
       unverified_email: "Google did not return a verified email address.",
       failed: "Google could not complete sign-in. Please try again.",
+      role_mismatch: "This Google account belongs to a different Medora account type. Choose the matching category and try again.",
+      account_not_found: "No account exists for this category yet. Please sign up first.",
+      account_unavailable: "This account cannot sign in right now. Contact Medora support if the issue continues.",
+      admin_signup_disabled: "Admin accounts are created by an authorized administrator. Public admin signup is disabled.",
     };
 
     toast.error("Google sign-in failed", {
@@ -69,7 +146,7 @@ function LoginForm() {
   const onSubmit = async (values: LoginValues) => {
     setSubmitting(true);
     try {
-      const result = await api.post<{ user: AuthUser }>("/api/auth/login", values);
+      const result = await api.post<{ user: AuthUser }>("/api/auth/login", { ...values, role });
       await refresh();
 
       toast.success("Welcome back", {
@@ -95,7 +172,7 @@ function LoginForm() {
 
       <span className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/5 px-3.5 py-1.5 text-xs font-bold text-primary">
         <LogIn className="size-3.5" />
-        Patient & specialist login
+        Role-based Medora login
       </span>
 
       <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-foreground">
@@ -105,7 +182,14 @@ function LoginForm() {
         Sign in to manage appointments, slots, prescriptions and payments.
       </p>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-4" noValidate>
+      <div className="mt-6 space-y-3">
+        <AccountRolePicker value={role} onChange={setRole} />
+        <p className="text-xs leading-5 text-muted-foreground">
+          Choose the category already assigned to your account. Medora checks it during sign-in.
+        </p>
+      </div>
+
+      <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4" noValidate>
         <div>
           <label htmlFor="email" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted-foreground">
             Email address
@@ -173,7 +257,7 @@ function LoginForm() {
         <span className="h-px flex-1 bg-border" />
       </div>
 
-      <GoogleOAuthButton />
+      <GoogleOAuthButton role={role} mode="login" />
 
       <p className="mt-8 text-center text-sm text-muted-foreground">
         New to Medora?{" "}
