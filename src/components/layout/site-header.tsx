@@ -161,7 +161,7 @@ export function SiteHeader() {
                 )}
               </div>
             ) : (
-              <><Link href="/login" className="rounded-full px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/10">Log in</Link><Link href="/register" className="rounded-full bg-white px-5 py-2.5 text-sm font-bold text-[#07574d] shadow-md transition hover:bg-emerald-50">Get Started</Link></>
+              <><Link href="/login" className="rounded-full px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/10">Sign In</Link><Link href="/register" className="rounded-full bg-white px-5 py-2.5 text-sm font-bold text-[#07574d] shadow-md transition hover:bg-emerald-50">Sign Up</Link></>
             )}
           </div>
 
@@ -182,7 +182,7 @@ export function SiteHeader() {
               <ThemeToggle />
             </div>
             <div className="my-4 border-t border-white/10" />
-            {isLoading ? <div className="h-16 animate-pulse rounded-xl bg-white/10" /> : user ? <div className="space-y-2"><div className="flex items-center gap-3 px-3 py-2"><UserAvatar user={user} /><div><p className="text-sm font-bold">{displayName}</p><p className="text-xs capitalize text-emerald-100/70">{roleLabel}</p></div></div>{dashboard && <MobileLink href={dashboard}>{dashboardLabel}</MobileLink>}{(!user.role || user.role.toUpperCase() === "PATIENT") && <MobileLink href="/dashboard/patient/appointments">My Appointments</MobileLink>}<MobileLink href="/profile">Profile Settings</MobileLink><button type="button" onClick={() => void signOut()} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold text-emerald-100 hover:bg-white/10"><LogOut size={17} />Sign Out</button></div> : <div className="flex gap-3"><Link href="/login" className="flex-1 rounded-xl border border-white/20 px-4 py-3 text-center text-sm font-bold">Log in</Link><Link href="/register" className="flex-1 rounded-xl bg-white px-4 py-3 text-center text-sm font-bold text-[#07574d]">Get Started</Link></div>}
+            {isLoading ? <div className="h-16 animate-pulse rounded-xl bg-white/10" /> : user ? <div className="space-y-2"><div className="flex items-center gap-3 px-3 py-2"><UserAvatar user={user} /><div><p className="text-sm font-bold">{displayName}</p><p className="text-xs capitalize text-emerald-100/70">{roleLabel}</p></div></div>{dashboard && <MobileLink href={dashboard}>{dashboardLabel}</MobileLink>}{(!user.role || user.role.toUpperCase() === "PATIENT") && <MobileLink href="/dashboard/patient/appointments">My Appointments</MobileLink>}<MobileLink href="/profile">Profile Settings</MobileLink><button type="button" onClick={() => void signOut()} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold text-emerald-100 hover:bg-white/10"><LogOut size={17} />Sign Out</button></div> : <div className="flex gap-3"><Link href="/login" onClick={() => setIsMenuOpen(false)} className="flex-1 rounded-xl border border-white/20 px-4 py-3 text-center text-sm font-bold">Sign In</Link><Link href="/register" onClick={() => setIsMenuOpen(false)} className="flex-1 rounded-xl bg-white px-4 py-3 text-center text-sm font-bold text-[#07574d]">Sign Up</Link></div>}
           </div>
         )}
       </div>
