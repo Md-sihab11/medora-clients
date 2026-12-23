@@ -190,6 +190,19 @@ function RegisterForm() {
         review before publishing.
       </p>
 
+      <div className="mt-6">
+        <GoogleOAuthButton />
+        <p className="mt-2 text-center text-xs text-muted-foreground">
+          Google sign-up creates a patient account. Specialists can register using the form below.
+        </p>
+      </div>
+
+      <div className="my-6 flex items-center gap-3">
+        <span className="h-px flex-1 bg-border" />
+        <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">or register with email</span>
+        <span className="h-px flex-1 bg-border" />
+      </div>
+
       <form onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-4" noValidate>
         <RolePicker value={role} onChange={(next) => setValue("role", next, { shouldValidate: true })} />
 
@@ -302,20 +315,6 @@ function RegisterForm() {
           your license and qualifications.
         </p>
       </form>
-
-      {role === "PATIENT" ? (
-        <>
-          <div className="my-6 flex items-center gap-3">
-            <span className="h-px flex-1 bg-border" />
-            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">or</span>
-            <span className="h-px flex-1 bg-border" />
-          </div>
-          <GoogleOAuthButton />
-          <p className="mt-2 text-center text-xs text-muted-foreground">
-            Google registration creates a patient account.
-          </p>
-        </>
-      ) : null}
 
       <p className="mt-8 text-center text-sm text-muted-foreground">
         Already have an account?{" "}
