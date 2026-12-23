@@ -97,6 +97,7 @@ const ADMIN_NAV: NavGroup[] = [
     items: [
       { label: "Transactions", href: "/dashboard/admin/transactions", icon: Wallet },
       { label: "Support Tickets", href: "/dashboard/admin/support", icon: MessageSquareText },
+      { label: "Contact Enquiries", href: "/dashboard/admin/contact", icon: MessageSquareText },
       { label: "Analytics", href: "/dashboard/admin/analytics", icon: LineChart },
       { label: "Profile Settings", href: "/profile", icon: Users },
     ],
