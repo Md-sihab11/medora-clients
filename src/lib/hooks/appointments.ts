@@ -52,7 +52,7 @@ export function useUpdateAppointmentStatus() {
       status,
     }: {
       id: string;
-      status: "COMPLETED" | "CANCELLED";
+      status: "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
     }) =>
       api.patch<Appointment>(`/api/appointments/${id}/status`, { status }),
     onSuccess: async () => {
@@ -83,5 +83,24 @@ export function useBookAppointment() {
       await queryClient.invalidateQueries({ queryKey: appointmentsKeys.all });
       await queryClient.invalidateQueries({ queryKey: ["doctors", "slots"] });
     },
+  });
+}
+
+
+export function useMarkAttendance() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, attendanceStatus }: { id: string; attendanceStatus: "PRESENT" | "NO_SHOW" }) =>
+      api.patch("/api/appointments/" + id + "/attendance", { attendanceStatus }),
+    onSuccess: async () => queryClient.invalidateQueries({ queryKey: appointmentsKeys.all }),
+  });
+}
+
+export function useSaveConsultationNotes() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, consultationNotes }: { id: string; consultationNotes: string }) =>
+      api.patch("/api/appointments/" + id + "/notes", { consultationNotes }),
+    onSuccess: async () => queryClient.invalidateQueries({ queryKey: appointmentsKeys.all }),
   });
 }

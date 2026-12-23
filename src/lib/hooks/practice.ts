@@ -7,6 +7,8 @@ export type CreatedAvailabilitySlot = {
   startAt: string;
   endAt: string;
   status: "AVAILABLE" | "BOOKED";
+  consultationFee?: number | null;
+  mode?: "IN_PERSON" | "ONLINE";
 };
 
 export type MyAvailabilitySlot = {
@@ -15,6 +17,8 @@ export type MyAvailabilitySlot = {
   startAt: string;
   endAt: string;
   status: "AVAILABLE" | "BOOKED";
+  consultationFee?: number | null;
+  mode?: "IN_PERSON" | "ONLINE";
 };
 
 export type AvailabilityMutationResult = {
@@ -46,6 +50,8 @@ export type MyDoctorProfile = {
   consultationFee: number;
   bio: string;
   licenseNumber: string;
+  licenseDocumentUrl?: string | null;
+  licenseDocumentName?: string | null;
   verificationNote: string | null;
 };
 
@@ -69,7 +75,7 @@ export function useCreateSlot() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (input: { clinicId: string; startAt: string; endAt: string }) =>
+    mutationFn: (input: { clinicId: string; startAt: string; endAt: string; consultationFee?: number; mode?: "IN_PERSON" | "ONLINE" }) =>
       api.post<AvailabilityMutationResult>("/api/availability", input),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: practiceKeys.slots() });
@@ -95,7 +101,7 @@ export function useUpdateSlot() {
     mutationFn: ({
       slotId,
       ...patch
-    }: { slotId: string; startAt?: string; endAt?: string }) =>
+    }: { slotId: string; startAt?: string; endAt?: string; consultationFee?: number; mode?: "IN_PERSON" | "ONLINE" }) =>
       api.patch<AvailabilityMutationResult>(`/api/availability/${slotId}`, patch),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: practiceKeys.slots() });
