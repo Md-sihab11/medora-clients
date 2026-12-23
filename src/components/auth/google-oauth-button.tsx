@@ -3,12 +3,15 @@
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 
-type GoogleOAuthRole = "PATIENT" | "DOCTOR";
+type GoogleOAuthRole = "PATIENT" | "DOCTOR" | "ADMIN";
+type GoogleOAuthMode = "login" | "signup";
 
 export function GoogleOAuthButton({
   role = "PATIENT",
+  mode = "login",
 }: {
   role?: GoogleOAuthRole;
+  mode?: GoogleOAuthMode;
 }) {
   const [redirecting, setRedirecting] = useState(false);
 
@@ -19,7 +22,7 @@ export function GoogleOAuthButton({
       onClick={() => {
         setRedirecting(true);
         window.location.assign(
-          role === "DOCTOR" ? "/api/auth/google?role=DOCTOR" : "/api/auth/google"
+          `/api/auth/google?mode=${mode}&role=${role}`
         );
       }}
       className="flex w-full items-center justify-center gap-3 rounded-xl border border-border bg-card px-4 py-3 text-sm font-bold text-foreground transition hover:bg-muted disabled:cursor-wait disabled:opacity-70"
