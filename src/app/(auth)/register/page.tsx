@@ -198,7 +198,7 @@ function RegisterForm() {
       </div>
 
       <div className="mt-5">
-        <GoogleOAuthButton role={role} />
+        <GoogleOAuthButton role={role} mode="signup" />
         <p className="mt-2 text-center text-xs text-muted-foreground">
           {role === "DOCTOR"
             ? "Google creates your account first. Next, complete your professional profile and submit it for verification."
