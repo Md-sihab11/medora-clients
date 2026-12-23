@@ -42,7 +42,7 @@ export default function AdminTransactionsPage() {
       const appointment = appointments.get(payment.appointmentId);
       const patient = users.get(payment.patientId) ?? payment.patientId;
       const doctor = appointment ? doctors.get(appointment.doctorId)?.name ?? appointment.doctorId : "";
-      return !q || payment.id.toLowerCase().includes(q) || payment.appointmentId.toLowerCase().includes(q) || patient.toLowerCase().includes(q) || doctor.toLowerCase().includes(q);
+      return !q || payment.id.toLowerCase().includes(q) || (payment.transactionId ?? "").toLowerCase().includes(q) || payment.appointmentId.toLowerCase().includes(q) || patient.toLowerCase().includes(q) || doctor.toLowerCase().includes(q);
     });
   }, [payments, appointments, users, doctors, query]);
 
@@ -51,16 +51,16 @@ export default function AdminTransactionsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Transactions" description="Payment records from the admin payments API. Payment status is confirmed by the Stripe webhook on the backend." />
+      <PageHeader title="Transactions" description="Confirmed Stripe payments and their transaction references. Appointment approval remains a separate admin decision." />
       <div className="grid gap-4 sm:grid-cols-2">
-        <StatCard label="Successful payments loaded" value={succeeded.length.toString()} icon={Wallet} />
-        <StatCard label="Successful amount loaded" value={formatMoney(succeededAmount, succeeded[0]?.currency ?? "bdt")} icon={Wallet} />
+        <StatCard label="Confirmed payments loaded" value={succeeded.length.toString()} icon={Wallet} />
+        <StatCard label="Confirmed amount loaded" value={formatMoney(succeededAmount, succeeded[0]?.currency ?? "bdt")} icon={Wallet} />
       </div>
       <div className="flex flex-col gap-3 sm:flex-row">
         <Select items={STATUS_OPTIONS} value={status} onValueChange={(value) => setStatus(value as keyof typeof STATUS_OPTIONS)}>
           <SelectTrigger className="w-full sm:w-48"><SelectValue /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="ALL">All statuses</SelectItem><SelectItem value="PENDING">Pending</SelectItem><SelectItem value="SUCCEEDED">Succeeded</SelectItem><SelectItem value="FAILED">Failed</SelectItem>
+            <SelectItem value="ALL">All statuses</SelectItem><SelectItem value="PENDING">Payment pending</SelectItem><SelectItem value="SUCCEEDED">Payment confirmed</SelectItem><SelectItem value="FAILED">Failed</SelectItem>
           </SelectContent>
         </Select>
         <div className="relative flex-1">
@@ -75,17 +75,27 @@ export default function AdminTransactionsPage() {
         : filtered.length === 0 ? <p className="p-12 text-center text-sm text-muted-foreground">The backend returned no payment records for these filters.</p>
         : (
           <Table>
-            <TableHeader><TableRow><TableHead>Payment ID</TableHead><TableHead>Appointment</TableHead><TableHead>Patient</TableHead><TableHead>Doctor</TableHead><TableHead>Amount</TableHead><TableHead>Status</TableHead><TableHead>Created</TableHead></TableRow></TableHeader>
+            <TableHeader><TableRow><TableHead>Payment record</TableHead><TableHead>Stripe transaction reference</TableHead><TableHead>Appointment</TableHead><TableHead>Patient</TableHead><TableHead>Doctor</TableHead><TableHead>Amount</TableHead><TableHead>Payment status</TableHead><TableHead>Appointment decision</TableHead><TableHead>Created</TableHead></TableRow></TableHeader>
             <TableBody>
               {filtered.map((payment) => {
                 const appointment = appointments.get(payment.appointmentId);
                 return <TableRow key={payment.id}>
                   <TableCell className="font-mono text-xs text-primary" title={payment.id}>{compactId(payment.id)}</TableCell>
+                  <TableCell className="max-w-44 break-all font-mono text-[10px]" title={payment.transactionId ?? "Transaction reference unavailable"}>{payment.transactionId ? compactId(payment.transactionId) : "Not available"}</TableCell>
                   <TableCell className="font-mono text-xs" title={payment.appointmentId}>{compactId(payment.appointmentId)}</TableCell>
                   <TableCell className="text-sm">{users.get(payment.patientId) ?? compactId(payment.patientId)}</TableCell>
                   <TableCell className="text-sm">{appointment ? doctors.get(appointment.doctorId)?.name ?? compactId(appointment.doctorId) : "Not available"}</TableCell>
                   <TableCell className="text-sm font-bold">{formatMoney(payment.amount, payment.currency)}</TableCell>
-                  <TableCell><StatusBadge status={payment.status} /></TableCell>
+                  <TableCell><StatusBadge status={payment.status} label={payment.status === "SUCCEEDED" ? "Payment confirmed" : undefined} /></TableCell>
+                  <TableCell>
+                    {payment.status === "SUCCEEDED" && appointment?.status === "BOOKED" ? (
+                      <StatusBadge status="PENDING_REVIEW" label="Pending admin decision" />
+                    ) : appointment ? (
+                      <StatusBadge status={appointment.status} />
+                    ) : (
+                      <span className="text-xs text-muted-foreground">Not available</span>
+                    )}
+                  </TableCell>
                   <TableCell className="text-xs text-muted-foreground">{formatDate(payment.createdAt)}</TableCell>
                 </TableRow>;
               })}

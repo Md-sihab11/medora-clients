@@ -49,7 +49,7 @@ export default function AdminAppointmentsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Platform appointments" description="Bookings returned by the admin appointments API. Names are joined from live user and doctor records." />
+      <PageHeader title="Platform appointments" description="Review appointment requests separately from payment confirmation. A paid booking stays pending admin decision until it is reviewed." />
       <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm sm:flex-row sm:items-end">
         <div className="flex flex-col gap-1.5">
           <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Status</label>
@@ -79,7 +79,7 @@ export default function AdminAppointmentsPage() {
         ) : (
           <Table>
             <TableHeader><TableRow>
-              <TableHead>Appointment</TableHead><TableHead>Patient</TableHead><TableHead>Doctor</TableHead><TableHead>Department</TableHead><TableHead>Date & time</TableHead><TableHead>Payment</TableHead><TableHead>Status</TableHead>
+              <TableHead>Appointment</TableHead><TableHead>Patient</TableHead><TableHead>Doctor</TableHead><TableHead>Department</TableHead><TableHead>Date & time</TableHead><TableHead>Payment</TableHead><TableHead>Appointment decision</TableHead>
             </TableRow></TableHeader>
             <TableBody>
               {filtered.map((apt) => {
@@ -90,8 +90,17 @@ export default function AdminAppointmentsPage() {
                   <TableCell className="text-sm font-semibold">{doctor?.name ?? compactId(apt.doctorId)}</TableCell>
                   <TableCell className="text-sm text-muted-foreground">{doctor ? departmentNames.get(doctor.departmentId) ?? "Not available" : "Not available"}</TableCell>
                   <TableCell className="text-sm text-muted-foreground">{formatDate(apt.startAt)}</TableCell>
-                  <TableCell><StatusBadge status={apt.paymentStatus} /></TableCell>
-                  <TableCell><StatusBadge status={apt.status} /></TableCell>
+                  <TableCell><StatusBadge status={apt.paymentStatus} label={apt.paymentStatus === "PAID" ? "Payment confirmed" : undefined} /></TableCell>
+                  <TableCell>
+                    <StatusBadge
+                      status={apt.status}
+                      label={
+                        apt.status === "BOOKED" && apt.paymentStatus === "PAID"
+                          ? "Pending admin decision"
+                          : undefined
+                      }
+                    />
+                  </TableCell>
                 </TableRow>;
               })}
             </TableBody>

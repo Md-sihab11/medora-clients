@@ -74,7 +74,7 @@ export default function PatientPaymentsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Payments" description="Each appointment's payment status and transaction metadata are read from the authenticated payment-status API. The backend does not expose a separate patient-wide ledger endpoint." />
+      <PageHeader title="Payments" description="Payment confirmation and appointment approval are shown separately. Paid bookings remain pending admin review." />
       {appointmentsQuery.isLoading ? <p className="rounded-xl border border-border p-8 text-center text-sm text-muted-foreground">Loading your appointments…</p>
       : appointmentsQuery.isError ? <p className="rounded-xl border border-destructive/30 p-8 text-center text-sm text-destructive">{appointmentsQuery.error.message}</p>
       : (
@@ -88,7 +88,7 @@ export default function PatientPaymentsPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Appointment</TableHead><TableHead>Doctor</TableHead><TableHead>Department</TableHead><TableHead>Appointment time</TableHead><TableHead>Amount</TableHead><TableHead>Payment record</TableHead><TableHead>Action</TableHead>
+                    <TableHead>Appointment</TableHead><TableHead>Doctor</TableHead><TableHead>Department</TableHead><TableHead>Appointment time</TableHead><TableHead>Amount</TableHead><TableHead>Payment status</TableHead><TableHead>Appointment decision</TableHead><TableHead>Action</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -102,6 +102,7 @@ export default function PatientPaymentsPage() {
                     const canPay = appointment.status === "BOOKED" && status !== "PAID" && status !== "PENDING";
                     const amount = detail?.payment?.amount ?? appointment.consultationFee;
                     const currency = detail?.payment?.currency ?? "BDT";
+                    const transactionReference = detail?.payment?.transactionId ?? detail?.payment?.paymentId;
 
                     return (
                       <TableRow key={appointment.id}>
@@ -112,14 +113,23 @@ export default function PatientPaymentsPage() {
                         <TableCell className="text-sm font-bold">{formatMoney(amount, currency)}</TableCell>
                         <TableCell>
                           <div className="space-y-1">
-                            <StatusBadge status={status} />
-                            {detail?.payment?.paymentId ? <p className="font-mono text-[10px] text-muted-foreground">Ref: {compactId(detail.payment.paymentId)}</p> : null}
+                            <StatusBadge status={status} label={status === "PAID" ? "Payment confirmed" : undefined} />
+                            {transactionReference ? <p className="break-all font-mono text-[10px] text-muted-foreground" title={transactionReference}>Transaction: {compactId(transactionReference)}</p> : null}
                             {detail?.payment?.paidAt ? <p className="text-[10px] text-muted-foreground">Paid: {formatDate(detail.payment.paidAt)}</p> : null}
                             {paymentQuery?.isError ? <p className="text-[10px] text-destructive">Payment detail unavailable</p> : null}
                           </div>
                         </TableCell>
                         <TableCell>
-                                          {status === "PAID" ? (
+                          {appointment.status === "BOOKED" && status === "PAID" ? (
+                            <StatusBadge status="PENDING_REVIEW" label="Pending admin decision" />
+                          ) : appointment.status === "BOOKED" ? (
+                            <span className="text-xs text-muted-foreground">Not submitted for review</span>
+                          ) : (
+                            <StatusBadge status={appointment.status} />
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          {status === "PAID" ? (
                             <Button size="sm" variant="outline" onClick={() => void handleDownloadReceipt(appointment.id)} disabled={receiptLoading !== null}>
                               <Download /> {receiptLoading === appointment.id ? "Preparing…" : "Download receipt"}
                             </Button>
