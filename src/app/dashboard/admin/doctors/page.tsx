@@ -119,6 +119,7 @@ export default function AdminDoctorsPage() {
               <p><strong>Experience:</strong> {viewing.experienceYears} years</p>
               <p><strong>Consultation fee:</strong> ৳{viewing.consultationFee.toLocaleString()}</p>
               <p><strong>BMDC licence:</strong> {viewing.licenseNumber}</p>
+              {viewing.licenseDocumentUrl ? <p><strong>Submitted document:</strong> <a href={viewing.licenseDocumentUrl} target="_blank" rel="noreferrer" className="font-semibold text-primary underline">{viewing.licenseDocumentName ?? "Open licence / certificate scan"}</a></p> : <p className="text-destructive">No licence document was attached to this application.</p>}
               <p className="whitespace-pre-wrap"><strong>Bio:</strong> {viewing.bio}</p>
             </div>
           ) : null}

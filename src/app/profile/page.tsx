@@ -50,6 +50,8 @@ type DoctorApplicationDraft = {
   consultationFee: string;
   bio: string;
   licenseNumber: string;
+  licenseDocumentUrl: string;
+  licenseDocumentName: string;
 };
 
 const EMPTY_APPLICATION: DoctorApplicationDraft = {
@@ -60,6 +62,8 @@ const EMPTY_APPLICATION: DoctorApplicationDraft = {
   consultationFee: "",
   bio: "",
   licenseNumber: "",
+  licenseDocumentUrl: "",
+  licenseDocumentName: "",
 };
 
 function initials(name: string) {
@@ -146,6 +150,29 @@ export default function ProfilePage() {
     onError: (error) => toast.error(error.message),
   });
 
+  const uploadLicenseDocument = useMutation({
+    mutationFn: async (file: File) => {
+      if (!["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.type)) {
+        throw new Error("Upload a JPG, PNG, WEBP or GIF scan of your licence or certificate.");
+      }
+      if (file.size <= 0 || file.size > 5 * 1024 * 1024) {
+        throw new Error("The licence or certificate scan must be 5 MB or smaller.");
+      }
+      const imageBase64 = await readFileAsBase64(file);
+      const uploaded = await api.post<UploadedImage>("/api/uploads/image", {
+        imageBase64,
+        mimeType: file.type,
+        fileName: file.name,
+      });
+      return { imageUrl: uploaded.imageUrl, fileName: file.name };
+    },
+    onSuccess: ({ imageUrl, fileName }) => {
+      setApplication((current) => ({ ...current, licenseDocumentUrl: imageUrl, licenseDocumentName: fileName }));
+      toast.success("Licence document uploaded for administrator review");
+    },
+    onError: (error) => toast.error(error.message),
+  });
+
   const uploadAvatar = useMutation({
     mutationFn: async (file: File) => {
       if (!["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.type)) {
@@ -194,6 +221,12 @@ export default function ProfilePage() {
     if (file) uploadAvatar.mutate(file);
   }
 
+  function handleLicenseDocumentChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (file) uploadLicenseDocument.mutate(file);
+  }
+
   function submitDoctorApplication(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -236,6 +269,10 @@ export default function ProfilePage() {
       toast.error("Enter a valid professional licence number.");
       return;
     }
+    if (!application.licenseDocumentUrl.startsWith("https://") || !application.licenseDocumentName) {
+      toast.error("Upload a clear image of your professional licence or certificate.");
+      return;
+    }
 
     applyDoctor.mutate(
       {
@@ -246,6 +283,8 @@ export default function ProfilePage() {
         consultationFee,
         bio: application.bio.trim(),
         licenseNumber: application.licenseNumber.trim(),
+        licenseDocumentUrl: application.licenseDocumentUrl,
+        licenseDocumentName: application.licenseDocumentName,
       },
       {
         onSuccess: async () => {
@@ -392,9 +431,16 @@ export default function ProfilePage() {
               <label className="block space-y-1.5 text-xs font-bold text-muted-foreground">Professional licence number
                 <Input required minLength={3} maxLength={100} value={application.licenseNumber} onChange={(event) => setApplication((current) => ({ ...current, licenseNumber: event.target.value }))} placeholder="Enter your BMDC or relevant licence number" className="mt-1 text-foreground" />
               </label>
+              <div className="space-y-2 rounded-xl border border-border bg-muted/20 p-4">
+                <label htmlFor="license-document" className="block text-xs font-bold text-muted-foreground">Upload licence / certificate scan</label>
+                <Input id="license-document" type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={handleLicenseDocumentChange} disabled={uploadLicenseDocument.isPending} className="mt-1 text-sm" />
+                <p className="text-xs text-muted-foreground">JPG, PNG, WEBP or GIF image, maximum 5 MB. The administrator will inspect this document before approval.</p>
+                {uploadLicenseDocument.isPending ? <p className="text-xs font-semibold text-primary">Uploading document…</p> : null}
+                {application.licenseDocumentUrl ? <a href={application.licenseDocumentUrl} target="_blank" rel="noreferrer" className="inline-flex text-xs font-bold text-primary underline">View uploaded document: {application.licenseDocumentName}</a> : <p className="text-xs text-muted-foreground">No licence document uploaded yet.</p>}
+              </div>
 
               <div className="flex justify-end">
-                <Button type="submit" disabled={applyDoctor.isPending || !profile.avatarUrl}>
+                <Button type="submit" disabled={applyDoctor.isPending || uploadLicenseDocument.isPending || !profile.avatarUrl || !application.licenseDocumentUrl}>
                   {applyDoctor.isPending ? <Loader2 className="animate-spin" /> : <Stethoscope className="size-4" />}
                   {applyDoctor.isPending ? "Submitting application…" : "Submit doctor application"}
                 </Button>
