@@ -21,7 +21,8 @@ const DOT_TONES: Record<StatusTone, string> = {
 /** Single source of truth for every status pill in the app. */
 export const STATUS_MAP: Record<string, { label: string; tone: StatusTone }> = {
   // Appointments
-  BOOKED: { label: "Booked", tone: "amber" },
+  BOOKED: { label: "Confirmed", tone: "amber" },
+  NOT_MARKED: { label: "Not checked in", tone: "slate" },
   COMPLETED: { label: "Completed", tone: "emerald" },
   CANCELLED: { label: "Cancelled", tone: "rose" },
   // Payments
