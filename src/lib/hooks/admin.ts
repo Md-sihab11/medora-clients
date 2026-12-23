@@ -40,6 +40,15 @@ export function useAdminUsers(filters: {
   });
 }
 
+export function useSetUserRole() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, role }: { id: string; role: "PATIENT" | "DOCTOR" }) =>
+      api.patch<{ id: string; role: "PATIENT" | "DOCTOR" }>("/api/admin/users/" + id + "/role", { role }),
+    onSuccess: async () => queryClient.invalidateQueries({ queryKey: adminKeys.all }),
+  });
+}
+
 export function useSetUserStatus() {
   const queryClient = useQueryClient();
 
@@ -272,6 +281,7 @@ export function useUpdateClinic() {
 /* Analytics */
 
 export type OperatorAnalytics = {
+  scope?: "DOCTOR" | "PLATFORM";
   filters: {
     period: "7d" | "30d" | "90d" | "12m" | "all" | "custom";
     from: string | null;
@@ -287,9 +297,11 @@ export type OperatorAnalytics = {
   appointments: {
     byStatus: { _id: string; count: number }[];
     trend: { date: string; count: number }[];
+    monthlyVolume?: { month: string; appointmentCount: number }[];
     byDepartment: { departmentId: string; departmentName: string; appointmentCount: number }[];
     topDoctors: { doctorId: string; doctorName: string; appointmentCount: number; completedAppointments: number }[];
   };
+  doctorRatings?: { doctorId: string; doctorName: string; averageRating: number; reviewCount: number }[];
   revenue: {
     total: number;
     currency: string;

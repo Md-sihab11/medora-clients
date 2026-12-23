@@ -61,17 +61,22 @@ export type DoctorReviews = {
   reviews: Review[];
 };
 
+export type ConsultationMode = "IN_PERSON" | "ONLINE";
+export type AttendanceStatus = "NOT_MARKED" | "PRESENT" | "NO_SHOW";
+
 export type Slot = {
   id: string;
   doctorId: string;
   clinicId: string;
   startAt: string;
   endAt: string;
+  consultationFee?: number | null;
+  mode?: ConsultationMode;
   /** Public availability search returns available slots only. */
   status?: "AVAILABLE" | "BOOKED";
 };
 
-export type AppointmentStatus = "BOOKED" | "COMPLETED" | "CANCELLED";
+export type AppointmentStatus = "BOOKED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
 export type PaymentStatus = "NOT_INTEGRATED" | "PENDING" | "PAID" | "FAILED";
 
 export type Appointment = {
@@ -84,13 +89,24 @@ export type Appointment = {
   endAt: string;
   reason: string;
   consultationFee: number;
+  mode?: ConsultationMode;
   status: AppointmentStatus;
   paymentStatus: PaymentStatus;
+  attendanceStatus?: AttendanceStatus;
+  consultationNotes?: string;
   createdAt: string;
   patient?: {
     id: string;
     name: string;
     avatarUrl: string | null;
+    history?: Array<{
+      appointmentId: string;
+      doctorId: string;
+      visitAt: string;
+      reason: string;
+      consultationNotes: string | null;
+      mode: ConsultationMode;
+    }>;
   } | null;
   patientName?: string;
 };
@@ -227,9 +243,27 @@ export type DoctorApplication = {
   consultationFee: number;
   bio: string;
   licenseNumber: string;
+  licenseDocumentUrl?: string | null;
+  licenseDocumentName?: string | null;
   verificationStatus: VerificationStatus;
   verificationNote?: string | null;
   avatarUrl?: string | null;
   createdAt: string;
 };
 
+
+export type PaymentReceipt = {
+  receiptNumber: string;
+  transactionId: string;
+  paidAt: string;
+  amount: number;
+  currency: string;
+  patient: { name: string; email: string };
+  doctor: { name: string; registrationNumber: string; department: string };
+  clinic: { name: string; address: string; city: string } | null;
+  appointment: { id: string; startAt: string; endAt: string; reason: string; mode: ConsultationMode; consultationFee: number };
+};
+
+export type FavoriteDoctor = Pick<Doctor, "id" | "name" | "avatarUrl" | "departmentId" | "clinicIds" | "qualifications" | "experienceYears" | "consultationFee" | "bio"> & {
+  savedAt: string;
+};

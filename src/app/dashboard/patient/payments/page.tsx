@@ -1,8 +1,9 @@
 "use client";
 
 import { useQueries, type Query } from "@tanstack/react-query";
-import { CreditCard, Wallet } from "lucide-react";
+import { CreditCard, Download, Wallet } from "lucide-react";
 import { toast } from "sonner";
+import { useState } from "react";
 import { api } from "@/lib/api";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatCard } from "@/components/dashboard/stat-card";
@@ -13,7 +14,8 @@ import { useMyAppointments } from "@/lib/hooks/appointments";
 import { useCheckout } from "@/lib/hooks/payments";
 import { useDoctors } from "@/lib/hooks/doctors";
 import { useDepartments } from "@/lib/hooks/admin";
-import type { AppointmentPaymentStatus } from "@/lib/types";
+import type { AppointmentPaymentStatus, PaymentReceipt } from "@/lib/types";
+import { downloadPaymentReceipt } from "@/lib/receipt-pdf";
 
 function compactId(value: string) {
   return value.length > 14 ? `${value.slice(0, 8)}…${value.slice(-4)}` : value;
@@ -26,6 +28,7 @@ function formatMoney(amount: number, currency = "BDT") {
 }
 
 export default function PatientPaymentsPage() {
+  const [receiptLoading, setReceiptLoading] = useState<string | null>(null);
   const appointmentsQuery = useMyAppointments();
   const checkout = useCheckout();
   const doctorsQuery = useDoctors({ limit: 50 });
@@ -55,6 +58,19 @@ export default function PatientPaymentsPage() {
   }).length;
 
   const paymentLoading = paymentQueries.some((query) => query.isLoading);
+
+  async function handleDownloadReceipt(appointmentId: string) {
+    setReceiptLoading(appointmentId);
+    try {
+      const receipt = await api.get<PaymentReceipt>("/api/payments/appointment/" + appointmentId + "/receipt");
+      downloadPaymentReceipt(receipt);
+      toast.success("Payment receipt downloaded");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not download the receipt.");
+    } finally {
+      setReceiptLoading(null);
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -103,7 +119,11 @@ export default function PatientPaymentsPage() {
                           </div>
                         </TableCell>
                         <TableCell>
-                          {canPay ? (
+                                          {status === "PAID" ? (
+                            <Button size="sm" variant="outline" onClick={() => void handleDownloadReceipt(appointment.id)} disabled={receiptLoading !== null}>
+                              <Download /> {receiptLoading === appointment.id ? "Preparing…" : "Download receipt"}
+                            </Button>
+                          ) : canPay ? (
                             <Button size="sm" onClick={() => checkout.mutate(appointment.id, { onError: (error) => toast.error(error.message) })} disabled={checkout.isPending}>Pay now</Button>
                           ) : <span className="text-xs text-muted-foreground">{status === "PENDING" ? "Payment pending" : "No action"}</span>}
                         </TableCell>

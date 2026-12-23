@@ -35,6 +35,7 @@ const PATIENT_NAV: NavGroup[] = [
     label: "Care",
     items: [
       { label: "My Appointments", href: "/dashboard/patient/appointments", icon: CalendarDays },
+      { label: "Saved Specialists", href: "/dashboard/patient/saved", icon: Stethoscope },
       { label: "Payments & Receipts", href: "/dashboard/patient/payments", icon: CreditCard },
       { label: "Prescriptions", href: "/dashboard/patient/prescriptions", icon: Pill },
     ],
@@ -96,6 +97,7 @@ const ADMIN_NAV: NavGroup[] = [
     items: [
       { label: "Transactions", href: "/dashboard/admin/transactions", icon: Wallet },
       { label: "Support Tickets", href: "/dashboard/admin/support", icon: MessageSquareText },
+      { label: "Contact Enquiries", href: "/dashboard/admin/contact", icon: MessageSquareText },
       { label: "Analytics", href: "/dashboard/admin/analytics", icon: LineChart },
       { label: "Profile Settings", href: "/profile", icon: Users },
     ],

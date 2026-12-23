@@ -18,7 +18,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { useAdminUsers, useSetUserStatus } from "@/lib/hooks/admin";
+import { useAdminUsers, useSetUserRole, useSetUserStatus } from "@/lib/hooks/admin";
 import type { User } from "@/lib/types";
 
 const ROLE_OPTIONS = {
@@ -46,8 +46,10 @@ export default function AdminUsersPage() {
   const [query, setQuery] = useState("");
   const [role, setRole] = useState<keyof typeof ROLE_OPTIONS>("ALL");
   const [target, setTarget] = useState<User | null>(null);
+  const [roleDrafts, setRoleDrafts] = useState<Record<string, "PATIENT" | "DOCTOR">>({});
   const usersQuery = useAdminUsers({ page: 1, limit: 100, role });
   const statusMutation = useSetUserStatus();
+  const roleMutation = useSetUserRole();
   const users = usersQuery.data?.items ?? [];
 
   const filtered = useMemo(() => {
@@ -122,7 +124,18 @@ export default function AdminUsersPage() {
                       <span className="min-w-0"><span className="block truncate text-sm font-bold">{user.name}</span><span className="block truncate text-xs text-muted-foreground">{user.email}</span></span>
                     </div>
                   </TableCell>
-                  <TableCell><Badge variant="outline" className={ROLE_BADGE[user.role].className}>{ROLE_BADGE[user.role].label}</Badge></TableCell>
+                  <TableCell>
+                    <div className="space-y-2">
+                      <Badge variant="outline" className={ROLE_BADGE[user.role].className}>{ROLE_BADGE[user.role].label}</Badge>
+                      {user.role === "ADMIN" ? <p className="text-[10px] text-muted-foreground">Protected role</p> : <div className="flex flex-wrap items-center gap-2">
+                        <Select value={roleDrafts[user.id] ?? user.role} onValueChange={(value) => setRoleDrafts((current) => ({ ...current, [user.id]: value as "PATIENT" | "DOCTOR" }))}>
+                          <SelectTrigger className="h-8 w-32 text-xs"><SelectValue /></SelectTrigger>
+                          <SelectContent><SelectItem value="PATIENT">Patient</SelectItem><SelectItem value="DOCTOR">Doctor</SelectItem></SelectContent>
+                        </Select>
+                        {(roleDrafts[user.id] ?? user.role) !== user.role ? <Button type="button" size="sm" variant="outline" disabled={roleMutation.isPending} onClick={() => roleMutation.mutate({ id: user.id, role: roleDrafts[user.id] }, { onSuccess: () => { toast.success("Account role updated"); setRoleDrafts((current) => { const next = { ...current }; delete next[user.id]; return next; }); }, onError: (error) => toast.error(error.message) })}>Save role</Button> : null}
+                      </div>}
+                    </div>
+                  </TableCell>
                   <TableCell><StatusBadge status={user.accountStatus} /></TableCell>
                   <TableCell className="text-sm text-muted-foreground">{formatDate(user.createdAt)}</TableCell>
                   <TableCell className="text-right">
@@ -150,6 +163,8 @@ export default function AdminUsersPage() {
         onConfirm={handleToggle}
       />
       {statusMutation.isPending ? <p className="text-xs text-muted-foreground">Saving account status…</p> : null}
+      {roleMutation.isPending ? <p className="text-xs text-muted-foreground">Saving account role…</p> : null}
+      <p className="text-xs text-muted-foreground">Only an approved specialist profile can be assigned the Doctor role. Administrator access is provisioned separately and cannot be granted from this screen.</p>
     </div>
   );
 }

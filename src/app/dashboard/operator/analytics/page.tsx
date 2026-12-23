@@ -1,102 +1,48 @@
 "use client";
-
-import { useMemo, useState } from "react";
-import { CalendarCheck2, CalendarClock, CheckCircle2, XCircle } from "lucide-react";
+import { useState } from "react";
+import { Activity, CalendarCheck2, CalendarClock, Star, Users, Wallet } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatCard } from "@/components/dashboard/stat-card";
-import { StatusBadge } from "@/components/dashboard/status-badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useMyAppointments } from "@/lib/hooks/appointments";
+import { useOperatorAnalytics } from "@/lib/hooks/admin";
 
-type Period = "7d" | "30d" | "90d" | "all";
-const PERIODS: Record<Period, string> = { "7d": "Last 7 days", "30d": "Last 30 days", "90d": "Last 90 days", all: "All records" };
-function compactId(value: string) {
-  return value.length > 14 ? `${value.slice(0, 8)}…${value.slice(-4)}` : value;
-}
-function formatDate(value: string) {
-  return new Date(value).toLocaleDateString("en-BD", { day: "numeric", month: "short", year: "numeric" });
-}
+type Period = "7d" | "30d" | "90d" | "12m" | "all";
+const PERIODS: Record<Period,string> = { "7d":"Last 7 days", "30d":"Last 30 days", "90d":"Last 90 days", "12m":"Last 12 months", all:"All records" };
+function formatMoney(amount:number,currency="BDT"){return new Intl.NumberFormat("en-BD",{style:"currency",currency:currency.toUpperCase(),maximumFractionDigits:2}).format(amount);}
 
-export default function OperatorAnalyticsPage() {
-  const [period, setPeriod] = useState<Period>("30d");
-  const appointmentsQuery = useMyAppointments();
-  const allAppointments = appointmentsQuery.data ?? [];
-  const now = new Date();
-  const cutoff = new Date(now);
-  if (period === "7d") cutoff.setDate(cutoff.getDate() - 7);
-  if (period === "30d") cutoff.setDate(cutoff.getDate() - 30);
-  if (period === "90d") cutoff.setDate(cutoff.getDate() - 90);
-
-  const appointments = useMemo(() => {
-    if (period === "all") return allAppointments;
-    return allAppointments.filter((item) => new Date(item.createdAt) >= cutoff);
-  }, [allAppointments, period, cutoff.toISOString()]);
-
-  const booked = appointments.filter((item) => item.status === "BOOKED").length;
-  const completed = appointments.filter((item) => item.status === "COMPLETED").length;
-  const cancelled = appointments.filter((item) => item.status === "CANCELLED").length;
-
-  const byDay = useMemo(() => {
-    const grouped = new Map<string, number>();
-    for (const item of appointments) {
-      const date = formatDate(item.startAt);
-      grouped.set(date, (grouped.get(date) ?? 0) + 1);
-    }
-    return [...grouped.entries()].sort((a, b) => new Date(a[0]).getTime() - new Date(b[0]).getTime()).slice(-14);
-  }, [appointments]);
-
-  return (
-    <div className="space-y-6">
-      <PageHeader title="My appointment analytics" description="These totals are calculated only from appointment records returned for your doctor account. Revenue analytics are not available through the current doctor API." />
-      <div className="flex justify-end">
-        <Select value={period} onValueChange={(value) => setPeriod(value as Period)}>
-          <SelectTrigger className="w-48"><SelectValue /></SelectTrigger>
-          <SelectContent>{Object.entries(PERIODS).map(([value, label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}</SelectContent>
-        </Select>
+export default function OperatorAnalyticsPage(){
+  const [period,setPeriod]=useState<Period>("30d");
+  const query=useOperatorAnalytics({period});
+  const data=query.data;
+  return <div className="space-y-6">
+    <PageHeader title="Analytics & earnings" description="This report is scoped to your doctor account and includes appointment activity, successful payments and your patient feedback."/>
+    <div className="flex justify-end"><Select value={period} onValueChange={v=>setPeriod(v as Period)}><SelectTrigger className="w-48"><SelectValue/></SelectTrigger><SelectContent>{Object.entries(PERIODS).map(([value,label])=><SelectItem key={value} value={value}>{label}</SelectItem>)}</SelectContent></Select></div>
+    {query.isLoading?<p className="rounded-xl border border-border p-8 text-center text-sm text-muted-foreground">Loading analytics from Medora…</p>
+    :query.isError?<p className="rounded-xl border border-destructive/30 p-8 text-center text-sm text-destructive">{query.error.message}</p>
+    :data?<>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Appointments" value={data.overview.totalAppointments.toLocaleString()} hint={PERIODS[period]} icon={CalendarCheck2}/>
+        <StatCard label="Patients seen" value={data.overview.totalPatients.toLocaleString()} hint="Patients in your appointment records" icon={Users}/>
+        <StatCard label="Average patient rating" value={data.overview.averageDoctorRating.toFixed(2)} hint={data.overview.totalReviews+" submitted reviews"} icon={Star}/>
+        <StatCard label="Gross successful payments" value={formatMoney(data.revenue.total,data.revenue.currency)} hint={data.revenue.byCurrency.reduce((sum,item)=>sum+item.successfulPayments,0)+" successful payments"} icon={Wallet}/>
       </div>
-
-      {appointmentsQuery.isLoading ? <p className="rounded-xl border border-border p-8 text-center text-sm text-muted-foreground">Loading your appointment records…</p>
-      : appointmentsQuery.isError ? <p className="rounded-xl border border-destructive/30 p-8 text-center text-sm text-destructive">{appointmentsQuery.error.message}</p>
-      : (
-        <>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <StatCard label="Appointments" value={appointments.length} hint={PERIODS[period]} icon={CalendarCheck2} />
-            <StatCard label="Booked" value={booked} hint="Currently booked" icon={CalendarClock} />
-            <StatCard label="Completed" value={completed} hint="Marked completed" icon={CheckCircle2} />
-            <StatCard label="Cancelled" value={cancelled} hint="Cancelled appointments" icon={XCircle} />
-          </div>
-
-          <section className="rounded-2xl border border-border bg-card p-5">
-            <h2 className="font-bold text-foreground">Appointments by date</h2>
-            <p className="mt-1 text-xs text-muted-foreground">Grouped using the actual appointment start dates returned by the API.</p>
-            {byDay.length === 0 ? <p className="mt-6 text-sm text-muted-foreground">No appointment data in this period.</p> : (
-              <div className="mt-5 space-y-3">
-                {byDay.map(([date, count]) => {
-                  const maximum = Math.max(1, ...byDay.map((entry) => entry[1]));
-                  return <div key={date} className="grid grid-cols-[115px_1fr_36px] items-center gap-3 text-xs">
-                    <span className="text-muted-foreground">{date}</span>
-                    <span className="h-2 overflow-hidden rounded-full bg-muted"><span className="block h-full rounded-full bg-primary" style={{ width: `${(count / maximum) * 100}%` }} /></span>
-                    <span className="text-right font-bold tabular-nums">{count}</span>
-                  </div>;
-                })}
-              </div>
-            )}
-          </section>
-
-          <section className="overflow-hidden rounded-2xl border border-border bg-card">
-            <div className="border-b border-border px-5 py-4"><h2 className="font-bold">Appointments in selected period</h2></div>
-            {appointments.length === 0 ? <p className="p-8 text-center text-sm text-muted-foreground">No appointments in this period.</p> : (
-              <div className="divide-y divide-border">
-                {[...appointments].sort((a, b) => b.startAt.localeCompare(a.startAt)).slice(0, 20).map((item) => <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
-                  <div><p className="text-sm font-semibold">{item.patient?.name ?? "Patient name unavailable"}</p><p className="mt-1 text-xs text-muted-foreground">{compactId(item.id)} · {formatDate(item.startAt)}</p></div>
-                  <div className="flex gap-2"><StatusBadge status={item.paymentStatus} /><StatusBadge status={item.status} /></div>
-                </div>)}
-              </div>
-            )}
-          </section>
-        </>
-      )}
-      <p className="text-xs text-muted-foreground">The backend analytics endpoint is Admin-only. This doctor view uses only your own appointment records and does not show invented revenue, platform metrics or review rankings.</p>
-    </div>
-  );
+      <section className="rounded-2xl border border-border bg-card p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-bold text-foreground">Appointment status</h2><p className="mt-1 text-xs text-muted-foreground">Counts from the backend aggregation pipeline.</p></div><Activity className="size-5 text-primary"/></div>
+        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {data.appointments.byStatus.map((item)=><div key={item._id} className="rounded-xl bg-muted/50 p-4"><p className="text-xs text-muted-foreground">{item._id.replaceAll("_"," ")}</p><p className="mt-1 text-2xl font-extrabold text-foreground">{item.count.toLocaleString()}</p></div>)}
+        </div>
+      </section>
+      <section className="rounded-2xl border border-border bg-card p-5">
+        <div className="flex items-center gap-2"><CalendarClock className="size-5 text-primary"/><h2 className="font-bold text-foreground">Monthly appointment volume</h2></div>
+        {data.appointments.monthlyVolume?.length ? <div className="mt-5 space-y-3">
+          {data.appointments.monthlyVolume.map(item=>{const max=Math.max(1,...(data.appointments.monthlyVolume??[]).map(v=>v.appointmentCount));return <div key={item.month} className="grid grid-cols-[90px_1fr_36px] items-center gap-3 text-xs"><span className="text-muted-foreground">{item.month}</span><span className="h-2 overflow-hidden rounded-full bg-muted"><span className="block h-full rounded-full bg-primary" style={{width:(item.appointmentCount/max*100)+"%"}}/></span><span className="text-right font-bold tabular-nums">{item.appointmentCount}</span></div>;})}
+        </div>:<p className="mt-5 text-sm text-muted-foreground">No monthly appointment records in this period.</p>}
+      </section>
+      <section className="rounded-2xl border border-border bg-card p-5">
+        <h2 className="font-bold text-foreground">Patient feedback by specialist</h2>
+        {data.doctorRatings?.length ? <div className="mt-4 divide-y divide-border">{data.doctorRatings.map(item=><div key={item.doctorId} className="flex flex-wrap items-center justify-between gap-3 py-3"><div><p className="text-sm font-semibold text-foreground">{item.doctorName}</p><p className="text-xs text-muted-foreground">{item.reviewCount} patient review{item.reviewCount===1?"":"s"}</p></div><p className="inline-flex items-center gap-1 text-sm font-bold text-amber-600"><Star className="size-4 fill-amber-500 text-amber-500"/>{item.averageRating.toFixed(2)} / 5</p></div>)}</div>:<p className="mt-4 text-sm text-muted-foreground">No patient ratings were returned for this period.</p>}
+      </section>
+      <p className="text-xs text-muted-foreground">{data.revenue.note} Analytics are computed by the backend and filtered to the authenticated doctor account.</p>
+    </>:null}
+  </div>;
 }

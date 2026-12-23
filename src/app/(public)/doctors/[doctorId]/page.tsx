@@ -17,6 +17,7 @@ import type { Clinic, Department, Doctor, DoctorReviews } from "@/lib/types";
 import { serverGet } from "@/lib/server-api";
 import { formatFee } from "@/components/doctors/doctor-card";
 import { BookingPanel } from "@/components/doctors/booking-panel";
+import { FavoriteButton } from "@/components/doctors/favorite-button";
 import { EmptyState } from "@/components/shared/empty-state";
 import { SafeMediaImage } from "@/components/shared/safe-media-image";
 
@@ -149,6 +150,7 @@ export default async function DoctorProfilePage({
                   <BadgeCheck className="size-4" />
                   Verified doctor
                 </span>
+                <FavoriteButton doctorId={doctor.id} />
               </div>
 
               <p className="mt-2 flex flex-wrap items-center gap-2 text-sm font-bold text-primary">

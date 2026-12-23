@@ -74,6 +74,8 @@ export type ApplyDoctorInput = {
   consultationFee: number;
   bio: string;
   licenseNumber: string;
+  licenseDocumentUrl: string;
+  licenseDocumentName: string;
 };
 
 /** POST /api/doctors/apply — starts the admin credential review. */
