@@ -128,6 +128,10 @@ export async function SiteFooter() {
         </div>
 
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-7 sm:flex-row">
+          <a href="https://x.com/" target="_blank" rel="noreferrer" aria-label="Open X social network" className="inline-flex items-center gap-2 rounded-full border border-white/15 px-3 py-2 text-xs font-bold text-emerald-100/75 transition hover:bg-white/10 hover:text-white">
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4 fill-current"><path d="M18.9 2H22l-6.78 7.75L23.2 22h-6.25l-4.9-7.4L5.58 22H2.45l7.25-8.29L1.8 2h6.4l4.43 6.77L18.9 2Zm-1.1 18h1.73L7.27 3.89H5.41L17.8 20Z"/></svg>
+            X
+          </a>
           <p className="text-xs font-medium text-emerald-100/60">
             © {year} Medora. All rights reserved.
           </p>
