@@ -10,7 +10,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useMarkAttendance, useMyAppointments, useSaveConsultationNotes, useUpdateAppointmentStatus } from "@/lib/hooks/appointments";
 import type { Appointment, AppointmentStatus } from "@/lib/types";
-type PendingAction={appointment:Appointment;status:AppointmentStatus};
+type PendingActionStatus = Extract<AppointmentStatus, "IN_PROGRESS" | "COMPLETED" | "CANCELLED">;
+type PendingAction={appointment:Appointment;status:PendingActionStatus};
 function toDateInput(value:Date){return value.getFullYear()+"-"+String(value.getMonth()+1).padStart(2,"0")+"-"+String(value.getDate()).padStart(2,"0");}
 function compactId(value:string){return value.length>14?value.slice(0,8)+"…"+value.slice(-4):value;}
 function formatTime(value:string){return new Date(value).toLocaleTimeString("en-BD",{hour:"2-digit",minute:"2-digit"});}
