@@ -128,7 +128,7 @@ export default function PatientPaymentsPage() {
                               <Download /> {receiptLoading === appointment.id ? "Preparing…" : "Download receipt"}
                             </Button>
                           ) : status === "PENDING" && detail?.payment?.checkoutUrl ? (
-                            <Button size="sm" variant="outline" onClick={() => window.location.assign(detail.payment!.checkoutUrl!)}>
+                            <Button size="sm" variant="outline" onClick={() => window.location.assign(detail!.payment!.checkoutUrl!)}>
                               Resume checkout
                             </Button>
                           ) : status === "PENDING" && detail?.payment && !detail.payment.transactionId ? (
