@@ -198,14 +198,15 @@ export function HeroSection() {
               aria-hidden="true"
               className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_22%,rgba(115,236,202,0.23),transparent_52%),linear-gradient(180deg,rgba(255,255,255,0.04),rgba(1,39,34,0.06))]"
             />
-            <div className="relative aspect-[1.22] w-full sm:aspect-[1.25] lg:aspect-[1.12]">
+            <div className="relative aspect-[1.35] w-full sm:aspect-[1.35] lg:aspect-[1.28]">
               <Image
-                src="/images/medora-doctors-hero.webp"
-                alt="Illustrative group portrait of three doctors in white coats"
+                src="https://images.pexels.com/photos/5452242/pexels-photo-5452242.jpeg?cs=srgb&dl=pexels-tima-miroshnichenko-5452242.jpg&fm=jpg"
+                alt="Three medical professionals standing together with their arms crossed"
                 fill
+                unoptimized
                 priority
                 sizes="(max-width: 1024px) 100vw, 48vw"
-                className="object-contain object-bottom px-2 pt-1"
+                className="object-cover object-center"
               />
 
               <div className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-[#063f39]/75 px-3 py-2 text-[10px] font-extrabold uppercase tracking-[0.13em] text-emerald-50 shadow-lg backdrop-blur-md sm:left-5 sm:top-5">
