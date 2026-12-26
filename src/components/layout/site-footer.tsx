@@ -168,7 +168,7 @@ export async function SiteFooter() {
               Follow Medora
             </span>
             <nav aria-label="Social media links" className="flex items-center gap-2">
-              {socialLinks.map(({ label, href, Icon }) => (
+              {socialLinks.map(({ label, href, viewBox, path }) => (
                 <a
                   key={label}
                   href={href}
