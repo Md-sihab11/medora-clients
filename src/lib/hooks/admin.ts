@@ -104,6 +104,7 @@ export function useAdminPayments(filters: {
     queryKey: adminKeys.payments(filters),
     queryFn: () => apiList<AdminPayment>(`/api/admin/payments?${params.toString()}`),
     refetchInterval: 10_000,
+    refetchInterval: 10_000,
   });
 }
 
