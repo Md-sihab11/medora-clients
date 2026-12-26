@@ -86,5 +86,8 @@ export function useAvailableSlots(filters: {
       const query = params.toString();
       return api.get<Slot[]>(`/api/availability${query ? `?${query}` : ""}`);
     },
+    // Availability may be published while a patient is already viewing this page.
+    refetchInterval: 10_000,
+    refetchOnWindowFocus: true,
   });
 }

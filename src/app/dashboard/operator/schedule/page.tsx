@@ -15,6 +15,7 @@ function formatDate(value: string) { return new Date(value).toLocaleDateString("
 function formatTime(value: string) { return new Date(value).toLocaleTimeString("en-BD", { hour: "2-digit", minute: "2-digit" }); }
 function toDateTime(date: string, time: string) { return new Date(date + "T" + time + ":00"); }
 function datePart(value: string) { const d = new Date(value); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function todayLocalDate() { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 function timePart(value: string) { const d = new Date(value); return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); }
 
 export default function OperatorSchedulePage() {
@@ -59,7 +60,7 @@ export default function OperatorSchedulePage() {
       :assignedClinics.length===0?<p className="text-sm text-muted-foreground">No active assigned clinic is available. Your admin must assign an active clinic before you can create slots.</p>
       :<><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <label className="space-y-1.5 text-xs font-semibold">Clinic<Select value={clinicId} onValueChange={v=>setClinicId(v??"")} disabled={Boolean(editingSlot)}><SelectTrigger><SelectValue placeholder="Choose clinic"/></SelectTrigger><SelectContent>{assignedClinics.map(c=><SelectItem key={c.id} value={c.id}>{c.name} · {c.city}</SelectItem>)}</SelectContent></Select></label>
-        <label className="space-y-1.5 text-xs font-semibold">Date<Input required type="date" min={new Date().toISOString().slice(0,10)} value={date} onChange={e=>setDate(e.target.value)}/></label>
+        <label className="space-y-1.5 text-xs font-semibold">Date<Input required type="date" min={todayLocalDate()} value={date} onChange={e=>setDate(e.target.value)}/></label>
         <label className="space-y-1.5 text-xs font-semibold">Start time<Input required type="time" value={startTime} onChange={e=>setStartTime(e.target.value)}/></label>
         <label className="space-y-1.5 text-xs font-semibold">End time<Input required type="time" value={endTime} onChange={e=>setEndTime(e.target.value)}/></label>
         <label className="space-y-1.5 text-xs font-semibold">Consultation fee (BDT)<Input required type="number" min={0} max={100000} step="any" value={consultationFee} onChange={e=>setConsultationFee(e.target.value)} placeholder={String(profile?.consultationFee??"Set fee")}/></label>

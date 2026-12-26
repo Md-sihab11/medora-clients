@@ -189,9 +189,21 @@ export function BookingPanel({
                 ))}
               </select>
             ) : (
-              <p className="rounded-lg border border-dashed border-border p-3 text-xs leading-5 text-muted-foreground">
-                No appointment slots have been published for the next 45 days. Please try another specialist or contact the clinic. Doctors can publish available times from their dashboard.
-              </p>
+              <div className="space-y-3 rounded-lg border border-dashed border-border p-3">
+                <p className="text-xs leading-5 text-muted-foreground">
+                  No bookable dates are available for this doctor in the next 45 days. Patients can select only dates and times the doctor has published. A doctor must add availability from the Doctor Dashboard before appointments can be booked.
+                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="w-full"
+                  onClick={() => void slotsQuery.refetch()}
+                  disabled={slotsQuery.isFetching}
+                >
+                  {slotsQuery.isFetching ? "Checking availability…" : "Refresh available dates"}
+                </Button>
+              </div>
             )}
           </div>
 
