@@ -6,11 +6,11 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   LayoutDashboard,
   LogOut,
   Menu,
-  PanelLeftClose,
-  PanelLeftOpen,
   Settings,
   ShieldCheck,
   Stethoscope,
@@ -20,15 +20,17 @@ import { useAuth, dashboardPathFor } from "@/lib/auth";
 import { navForRole, ROLE_LABEL } from "@/lib/dashboard-nav";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 
-function Brand() {
+function Brand({ collapsed = false }: { collapsed?: boolean }) {
   return (
     <Link href="/" aria-label="Medora home" className="group flex items-center gap-2.5">
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white/15 text-emerald-100 ring-1 ring-white/20 transition group-hover:bg-white/25">
-        <Stethoscope size={19} strokeWidth={2.3} />
+      <span className={`flex shrink-0 items-center justify-center rounded-xl bg-white/15 text-emerald-100 ring-1 ring-white/20 transition group-hover:bg-white/25 ${collapsed ? "size-8" : "size-9"}`}>
+        <Stethoscope size={collapsed ? 17 : 19} strokeWidth={2.3} />
       </span>
-      <span className="text-lg font-extrabold tracking-tight text-white">
-        medora<span className="text-emerald-300">.</span>
-      </span>
+      {!collapsed ? (
+        <span className="text-lg font-extrabold tracking-tight text-white">
+          medora<span className="text-emerald-300">.</span>
+        </span>
+      ) : null}
     </Link>
   );
 }
@@ -47,9 +49,11 @@ function initials(name?: string, email?: string): string {
 function NavLinks({
   pathname,
   onNavigate,
+  collapsed = false,
 }: {
   pathname: string;
   onNavigate?: () => void;
+  collapsed?: boolean;
 }) {
   const { user } = useAuth();
   const groups = navForRole(user?.role);
@@ -60,12 +64,14 @@ function NavLinks({
       : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-5" aria-label="Dashboard">
+    <nav className={`flex-1 space-y-5 overflow-y-auto py-5 ${collapsed ? "px-2" : "px-3"}`} aria-label="Dashboard">
       {groups.map((group) => (
         <div key={group.label}>
-          <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-100/50">
-            {group.label}
-          </p>
+          {!collapsed ? (
+            <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-100/50">
+              {group.label}
+            </p>
+          ) : null}
           <ul className="space-y-1">
             {group.items.map((item) => {
               const Icon = item.icon;
@@ -76,15 +82,19 @@ function NavLinks({
                   <Link
                     href={item.href}
                     onClick={onNavigate}
+                    title={collapsed ? item.label : undefined}
+                    aria-label={collapsed ? item.label : undefined}
                     aria-current={active ? "page" : undefined}
-                    className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
+                    className={`flex items-center rounded-xl py-2.5 text-sm font-semibold transition ${
+                      collapsed ? "justify-center px-2" : "gap-3 px-3"
+                    } ${
                       active
                         ? "bg-white/15 text-white shadow-sm"
                         : "text-emerald-50/70 hover:bg-white/10 hover:text-white"
                     }`}
                   >
                     <Icon className="size-4 shrink-0" />
-                    <span>{item.label}</span>
+                    {!collapsed ? <span>{item.label}</span> : null}
                   </Link>
                 </li>
               );
@@ -243,7 +253,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const { user, isLoading } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   // Close the mobile drawer whenever the route changes. Adjusting state during
   // render (React's documented pattern) rather than in an effect avoids a
@@ -278,21 +288,40 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       {/* Desktop sidebar */}
       <aside
         id="dashboard-sidebar"
-        aria-hidden={!sidebarOpen}
-        className={`sticky top-0 hidden h-dvh shrink-0 flex-col overflow-hidden bg-[#07574d] transition-[width,opacity] duration-200 ease-in-out lg:flex ${
-          sidebarOpen
-            ? "w-64 opacity-100"
-            : "pointer-events-none w-0 opacity-0"
+        data-state={sidebarCollapsed ? "collapsed" : "expanded"}
+        className={`sticky top-0 hidden h-dvh shrink-0 flex-col overflow-hidden bg-[#07574d] transition-[width] duration-200 ease-in-out lg:flex ${
+          sidebarCollapsed ? "w-[76px]" : "w-64"
         }`}
       >
-        <div className="flex items-center border-b border-white/10 px-5 py-4">
-          <Brand />
+        <div className={`flex h-[68px] shrink-0 items-center border-b border-white/10 ${sidebarCollapsed ? "justify-between gap-1 px-1" : "justify-between px-4"}`}>
+          <Brand collapsed={sidebarCollapsed} />
+          <button
+            type="button"
+            aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            aria-expanded={!sidebarCollapsed}
+            aria-controls="dashboard-sidebar"
+            title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            onClick={() => setSidebarCollapsed((value) => !value)}
+            className={`flex shrink-0 items-center justify-center rounded-lg text-emerald-50 transition hover:bg-white/15 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-200 ${sidebarCollapsed ? "size-8" : "size-9"}`}
+          >
+            {sidebarCollapsed ? <ChevronRight className="size-5" /> : <ChevronLeft className="size-5" />}
+          </button>
         </div>
-        <NavLinks pathname={pathname} />
-        <div className="border-t border-white/10 p-4">
-          <p className="text-[11px] leading-5 text-emerald-100/50">
-            Signed in as <span className="font-bold text-emerald-100/80">{ROLE_LABEL[user.role] ?? user.role}</span>
-          </p>
+        <NavLinks pathname={pathname} collapsed={sidebarCollapsed} />
+        <div className={`shrink-0 border-t border-white/10 ${sidebarCollapsed ? "flex justify-center p-3" : "p-4"}`}>
+          {sidebarCollapsed ? (
+            <span
+              title={ROLE_LABEL[user.role] ?? user.role}
+              aria-label={ROLE_LABEL[user.role] ?? user.role}
+              className="flex size-8 items-center justify-center rounded-full bg-white/10 text-xs font-bold text-emerald-100"
+            >
+              {(ROLE_LABEL[user.role] ?? user.role).slice(0, 1)}
+            </span>
+          ) : (
+            <p className="text-[11px] leading-5 text-emerald-100/50">
+              Signed in as <span className="font-bold text-emerald-100/80">{ROLE_LABEL[user.role] ?? user.role}</span>
+            </p>
+          )}
         </div>
       </aside>
 
@@ -331,18 +360,6 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             className="rounded-xl border border-border bg-card p-2 text-foreground transition hover:bg-muted lg:hidden"
           >
             <Menu className="size-5" />
-          </button>
-
-          <button
-            type="button"
-            aria-label={sidebarOpen ? "Close sidebar" : "Open sidebar"}
-            aria-expanded={sidebarOpen}
-            aria-controls="dashboard-sidebar"
-            title={sidebarOpen ? "Close sidebar" : "Open sidebar"}
-            onClick={() => setSidebarOpen((value) => !value)}
-            className="hidden rounded-xl border border-border bg-card p-2 text-foreground transition hover:bg-muted lg:inline-flex"
-          >
-            {sidebarOpen ? <PanelLeftClose className="size-5" /> : <PanelLeftOpen className="size-5" />}
           </button>
 
           <div className="hidden min-w-0 sm:block">
