@@ -36,11 +36,12 @@ const registerSchema = z
       .email("Enter a valid email address"),
     password: z
       .string()
-      .min(8, "Use at least 8 characters")
+      .min(6, "Use at least 6 characters")
       .regex(/[A-Z]/, "Include at least one uppercase letter")
       .regex(/[a-z]/, "Include at least one lowercase letter"),
     confirmPassword: z.string().min(1, "Confirm your password"),
     role: z.enum(["PATIENT", "DOCTOR"]),
+    profileImageUrl: z.string().url("Enter a valid image URL").optional().or(z.literal("")),
   })
   .refine((values) => values.password === values.confirmPassword, {
     message: "Passwords do not match",
@@ -146,6 +147,7 @@ function RegisterForm() {
         name: values.name,
         email: values.email,
         password: values.password,
+        profileImageUrl: values.profileImageUrl || undefined,
       });
       await refresh();
 
@@ -311,6 +313,29 @@ function RegisterForm() {
           {errors.confirmPassword ? (
             <p className="mt-1.5 text-xs font-semibold text-rose-600">
               {errors.confirmPassword.message}
+            </p>
+          ) : null}
+        </div>
+
+        <div>
+          <label htmlFor="profileImageUrl" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            Profile image URL (optional)
+          </label>
+          <div className="relative">
+            <UserRound className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              id="profileImageUrl"
+              type="url"
+              autoComplete="url"
+              placeholder="https://example.com/avatar.png"
+              className="h-12 pl-10"
+              aria-invalid={Boolean(errors.profileImageUrl)}
+              {...register("profileImageUrl")}
+            />
+          </div>
+          {errors.profileImageUrl ? (
+            <p className="mt-1.5 text-xs font-semibold text-rose-600">
+              {errors.profileImageUrl.message}
             </p>
           ) : null}
         </div>

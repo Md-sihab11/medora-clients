@@ -1,7 +1,3 @@
-// Prerendered once and reused: the copyright year must not change between
-// render passes (Cache Components rejects unstable `new Date()` reads).
-"use cache";
-
 import Link from "next/link";
 import {
   ShieldAlert,
