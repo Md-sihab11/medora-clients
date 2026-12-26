@@ -92,14 +92,7 @@ export default function AdminAppointmentsPage() {
                   <TableCell className="text-sm text-muted-foreground">{formatDate(apt.startAt)}</TableCell>
                   <TableCell><StatusBadge status={apt.paymentStatus} label={apt.paymentStatus === "PAID" ? "Payment confirmed" : undefined} /></TableCell>
                   <TableCell>
-                    <StatusBadge
-                      status={apt.status}
-                      label={
-                        apt.status === "BOOKED" && apt.paymentStatus === "PAID"
-                          ? "Pending admin decision"
-                          : undefined
-                      }
-                    />
+                    <StatusBadge status={apt.status} />
                   </TableCell>
                 </TableRow>;
               })}
