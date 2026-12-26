@@ -79,6 +79,7 @@ export function useAdminAppointments(filters: {
   return useQuery({
     queryKey: adminKeys.appointments(filters),
     queryFn: () => apiList<AdminAppointment>(`/api/admin/appointments?${params.toString()}`),
+    refetchInterval: 10_000,
   });
 }
 
@@ -101,6 +102,7 @@ export function useAdminPayments(filters: {
   return useQuery({
     queryKey: adminKeys.payments(filters),
     queryFn: () => apiList<AdminPayment>(`/api/admin/payments?${params.toString()}`),
+    refetchInterval: 10_000,
   });
 }
 
@@ -327,5 +329,6 @@ export function useOperatorAnalytics(filters: {
       );
     },
     retry: false,
+    refetchInterval: 15_000,
   });
 }
