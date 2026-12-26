@@ -35,10 +35,8 @@ export function useMyAppointments() {
     queryKey: appointmentsKeys.mine(),
     queryFn: fetchMyAppointments,
     select: (data) => data.items,
-    // Keep patient and doctor appointment/payment badges current without a manual reload.
-    refetchInterval: 10_000,
-    // Patient and Doctor dashboards should reflect payment webhook/reconciliation
-    // changes without requiring a manual page reload.
+    // Patient and Doctor dashboards reflect payment webhook/reconciliation
+    // changes without requiring a manual reload.
     refetchInterval: 10_000,
   });
 }
