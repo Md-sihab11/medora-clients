@@ -43,20 +43,11 @@ export function HeroSection() {
   const approvedDoctorCount = doctorsQuery.data?.meta?.total;
 
   return (
-    <section className="relative isolate overflow-hidden bg-[#063f39] text-white">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_78%_20%,rgba(66,213,173,0.25),transparent_32%),radial-gradient(ellipse_at_10%_88%,rgba(31,151,130,0.24),transparent_34%),linear-gradient(125deg,#063b35_0%,#07564c_54%,#073e39_100%)]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-36 -top-40 -z-10 size-[38rem] rounded-full border border-emerald-100/[0.08]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-16 -top-20 -z-10 size-[28rem] rounded-full border border-emerald-100/[0.08]"
-      />
-
+    <section className="relative isolate overflow-hidden bg-[#063f39] text-white" style={{
+      backgroundImage:
+        "linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px)",
+      backgroundSize: "40px 40px",
+    }}>
       <div className="mx-auto grid max-w-7xl items-center gap-9 px-5 py-10 sm:gap-10 sm:px-8 sm:py-12 lg:grid-cols-[1.04fr_0.96fr] lg:gap-10 lg:px-10 lg:py-14">
         <div className="relative z-10">
           <motion.h1
@@ -188,22 +179,12 @@ export function HeroSection() {
           transition={{ duration: 0.65, ease: EASE, delay: 0.08 }}
           className="relative mx-auto w-full max-w-[34rem] lg:pl-2"
         >
-          <div
-            aria-hidden="true"
-            className="absolute -inset-5 rounded-[2.5rem] bg-emerald-300/[0.09] blur-2xl"
-          />
-
-          <div className="relative isolate overflow-hidden rounded-[2rem] border border-white/15 bg-gradient-to-br from-white/[0.14] via-emerald-100/[0.06] to-white/[0.03] shadow-[0_28px_80px_rgba(0,24,20,0.28)]">
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_22%,rgba(115,236,202,0.23),transparent_52%),linear-gradient(180deg,rgba(255,255,255,0.04),rgba(1,39,34,0.06))]"
-            />
-            <div className="relative aspect-[1.35] w-full sm:aspect-[1.35] lg:aspect-[1.28]">
+          <div className="relative isolate overflow-hidden rounded-[2rem] shadow-[0_20px_50px_rgba(0,24,20,0.20)]">
+            <div className="relative aspect-[1.5] w-full sm:aspect-[1.5] lg:aspect-[1.5]">
               <Image
-                src="https://images.pexels.com/photos/5452242/pexels-photo-5452242.jpeg?cs=srgb&dl=pexels-tima-miroshnichenko-5452242.jpg&fm=jpg"
-                alt="Three medical professionals standing together with their arms crossed"
+                src="/doctor.png"
+                alt="Trusted medical professional ready to care for patients"
                 fill
-                unoptimized
                 priority
                 sizes="(max-width: 1024px) 100vw, 48vw"
                 className="object-cover object-center"
