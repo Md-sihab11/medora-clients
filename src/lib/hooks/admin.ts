@@ -332,5 +332,6 @@ export function useOperatorAnalytics(filters: {
     },
     retry: false,
     refetchInterval: 15_000,
+    refetchInterval: 15_000,
   });
 }
