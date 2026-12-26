@@ -35,6 +35,9 @@ export function useMyAppointments() {
     queryKey: appointmentsKeys.mine(),
     queryFn: fetchMyAppointments,
     select: (data) => data.items,
+    // Patient and Doctor dashboards should reflect payment webhook/reconciliation
+    // changes without requiring a manual page reload.
+    refetchInterval: 10_000,
   });
 }
 
