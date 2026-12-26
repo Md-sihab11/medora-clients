@@ -323,10 +323,17 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <PageHeader title="Profile settings" description="Your saved account details come from the Medora backend. Changes are written to your account." />
+    <section className="min-h-[calc(100svh-72px)] bg-muted/20 px-4 py-10 sm:px-6 sm:py-14 lg:py-16">
+      <div className="mx-auto max-w-4xl space-y-8">
+        <div className="mx-auto max-w-3xl">
+          <PageHeader
+            title="Profile settings"
+            description="Manage your personal details and keep your account information up to date."
+            className="items-center border-0 pb-0 text-center sm:flex-col sm:items-center"
+          />
+        </div>
 
-      <section className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+      <section className="rounded-3xl border border-border/80 bg-card p-6 shadow-sm sm:p-8">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
           <div className="relative flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-primary/10 text-2xl font-extrabold text-primary">
             {profile.avatarUrl ? (
@@ -346,12 +353,12 @@ export default function ProfilePage() {
               {uploadAvatar.isPending ? "Uploading photo…" : "Upload profile photo"}
               <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="sr-only" onChange={handleAvatarChange} disabled={uploadAvatar.isPending} />
             </label>
-            <p className="mt-2 text-[11px] text-muted-foreground">JPG, PNG, WEBP or GIF · Maximum 5 MB · Saved through Medora's image upload service.</p>
+            <p className="mt-2 text-[11px] text-muted-foreground">Use a clear JPG, PNG, WEBP or GIF image, up to 5 MB.</p>
           </div>
         </div>
       </section>
 
-      <form onSubmit={submitProfile} className="space-y-5 rounded-2xl border border-border bg-card p-6 shadow-sm">
+      <form onSubmit={submitProfile} className="space-y-6 rounded-3xl border border-border/80 bg-card p-6 shadow-sm sm:p-8">
         <div className="flex items-center gap-2"><UserRound className="size-5 text-primary" /><h2 className="font-bold text-foreground">Personal information</h2></div>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="space-y-1.5 text-xs font-bold text-muted-foreground">Full name
@@ -359,7 +366,7 @@ export default function ProfilePage() {
           </label>
           <label className="space-y-1.5 text-xs font-bold text-muted-foreground">Email address
             <Input value={profile.email} disabled readOnly className="mt-1 text-foreground" />
-            <span className="block text-[11px] font-normal">Email changes are not supported by the current profile API.</span>
+            <span className="block text-[11px] font-normal">Your email address is read-only.</span>
           </label>
           <label className="space-y-1.5 text-xs font-bold text-muted-foreground">Phone number
             <Input type="tel" minLength={7} maxLength={20} value={draft.phone} onChange={(event) => setDraft((current) => ({ ...current, phone: event.target.value }))} placeholder="Add your phone number" className="mt-1 text-foreground" />
@@ -381,10 +388,10 @@ export default function ProfilePage() {
       </form>
 
       {profile.role === "PATIENT" ? (
-        <section className="space-y-5 rounded-2xl border border-border bg-card p-6 shadow-sm">
+        <section className="space-y-5 rounded-3xl border border-border/80 bg-card p-6 shadow-sm sm:p-8">
           <div className="flex items-center gap-2"><Stethoscope className="size-5 text-primary" /><h2 className="font-bold text-foreground">Apply as a doctor</h2></div>
           <p className="text-sm leading-6 text-muted-foreground">Doctor applications are saved in Medora and reviewed by an administrator. A professional profile photo is required before you can submit.</p>
-          {!profile.avatarUrl ? <p className="rounded-xl border border-amber-300/40 bg-amber-50 p-3 text-xs text-amber-800 dark:bg-amber-500/10 dark:text-amber-300">Upload your profile photo above first. The backend requires a saved HTTPS image URL for doctor applications.</p> : null}
+          {!profile.avatarUrl ? <p className="rounded-xl border border-amber-300/40 bg-amber-50 p-3 text-xs text-amber-800 dark:bg-amber-500/10 dark:text-amber-300">Upload a profile photo above before submitting your doctor application.</p> : null}
 
           {departmentsQuery.isLoading || clinicsQuery.isLoading ? <p className="text-sm text-muted-foreground">Loading active departments and clinics…</p>
           : departmentsQuery.isError ? <p className="text-sm text-destructive">{departmentsQuery.error.message}</p>
@@ -449,7 +456,7 @@ export default function ProfilePage() {
           )}
         </section>
       ) : profile.role === "DOCTOR" ? (
-        <section className="space-y-4 rounded-2xl border border-border bg-card p-6 shadow-sm">
+        <section className="space-y-4 rounded-3xl border border-border/80 bg-card p-6 shadow-sm sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2"><Stethoscope className="size-5 text-primary" /><h2 className="font-bold text-foreground">Doctor application</h2></div>
             {doctorProfileQuery.data ? <span className={`rounded-full px-3 py-1 text-xs font-bold ${statusClass(doctorProfileQuery.data.verificationStatus)}`}>{doctorProfileQuery.data.verificationStatus.replace("_", " ")}</span> : null}
@@ -468,13 +475,13 @@ export default function ProfilePage() {
               </div>
               <div><p className="text-xs text-muted-foreground">Professional bio</p><p className="mt-1 whitespace-pre-wrap text-sm leading-6">{doctorProfileQuery.data.bio}</p></div>
               {doctorProfileQuery.data.verificationNote ? <p className="rounded-xl border border-border bg-muted/40 p-3 text-sm">Administrator note: {doctorProfileQuery.data.verificationNote}</p> : null}
-              <p className="text-xs text-muted-foreground">Doctor application information is read from GET /api/doctors/me. The current backend does not expose a doctor-profile update endpoint.</p>
+              <p className="text-xs text-muted-foreground">To request changes to your professional details, contact Medora support.</p>
             </>
           ) : null}
         </section>
       ) : null}
 
-      <p className="text-xs text-muted-foreground">Profile fields are read from GET /api/users/me. Name, phone, bio and avatar are updated through authenticated backend endpoints. Email and role are read-only.</p>
-    </div>
+      </div>
+    </section>
   );
 }
