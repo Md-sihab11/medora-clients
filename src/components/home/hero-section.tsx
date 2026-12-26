@@ -121,7 +121,7 @@ export function HeroSection() {
                 </label>
 
                 <label className="flex min-w-0 items-center gap-3 rounded-xl border border-[#e8efec] bg-[#fbfdfc] px-3 py-2.5 transition focus-within:border-[#0a8a7b] focus-within:ring-2 focus-within:ring-[#0a8a7b]/10">
-                  <MapPin className="size-[18px]] shrink-0 text-[#0b897b]" />
+                  <MapPin className="size-[18px] shrink-0 text-[#0b897b]" />
                   <span className="min-w-0 flex-1">
                     <span className="block text-[9px] font-extrabold uppercase tracking-[0.13em] text-[#81958e]">
                       Location
