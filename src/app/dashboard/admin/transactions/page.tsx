@@ -51,7 +51,7 @@ export default function AdminTransactionsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Transactions" description="Confirmed Stripe payments and their transaction references. Appointment approval remains a separate admin decision." />
+      <PageHeader title="Transactions" description="Review Stripe payment confirmations, transaction references and related appointment statuses." />
       <div className="grid gap-4 sm:grid-cols-2">
         <StatCard label="Confirmed payments loaded" value={succeeded.length.toString()} icon={Wallet} />
         <StatCard label="Confirmed amount loaded" value={formatMoney(succeededAmount, succeeded[0]?.currency ?? "bdt")} icon={Wallet} />
@@ -75,7 +75,7 @@ export default function AdminTransactionsPage() {
         : filtered.length === 0 ? <p className="p-12 text-center text-sm text-muted-foreground">The backend returned no payment records for these filters.</p>
         : (
           <Table>
-            <TableHeader><TableRow><TableHead>Payment record</TableHead><TableHead>Stripe transaction reference</TableHead><TableHead>Appointment</TableHead><TableHead>Patient</TableHead><TableHead>Doctor</TableHead><TableHead>Amount</TableHead><TableHead>Payment status</TableHead><TableHead>Appointment decision</TableHead><TableHead>Created</TableHead></TableRow></TableHeader>
+            <TableHeader><TableRow><TableHead>Payment record</TableHead><TableHead>Stripe transaction reference</TableHead><TableHead>Appointment</TableHead><TableHead>Patient</TableHead><TableHead>Doctor</TableHead><TableHead>Amount</TableHead><TableHead>Payment status</TableHead><TableHead>Appointment status</TableHead><TableHead>Created</TableHead></TableRow></TableHeader>
             <TableBody>
               {filtered.map((payment) => {
                 const appointment = appointments.get(payment.appointmentId);
@@ -88,9 +88,7 @@ export default function AdminTransactionsPage() {
                   <TableCell className="text-sm font-bold">{formatMoney(payment.amount, payment.currency)}</TableCell>
                   <TableCell><StatusBadge status={payment.status} label={payment.status === "SUCCEEDED" ? "Payment confirmed" : undefined} /></TableCell>
                   <TableCell>
-                    {payment.status === "SUCCEEDED" && appointment?.status === "BOOKED" ? (
-                      <StatusBadge status="PENDING_REVIEW" label="Pending admin decision" />
-                    ) : appointment ? (
+                    {appointment ? (
                       <StatusBadge status={appointment.status} />
                     ) : (
                       <span className="text-xs text-muted-foreground">Not available</span>
