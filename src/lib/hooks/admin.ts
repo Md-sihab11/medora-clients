@@ -80,7 +80,6 @@ export function useAdminAppointments(filters: {
     queryKey: adminKeys.appointments(filters),
     queryFn: () => apiList<AdminAppointment>(`/api/admin/appointments?${params.toString()}`),
     refetchInterval: 10_000,
-    refetchInterval: 10_000,
   });
 }
 
@@ -331,7 +330,6 @@ export function useOperatorAnalytics(filters: {
       );
     },
     retry: false,
-    refetchInterval: 15_000,
     refetchInterval: 15_000,
   });
 }
