@@ -329,5 +329,6 @@ export function useOperatorAnalytics(filters: {
       );
     },
     retry: false,
+    refetchInterval: 15_000,
   });
 }
