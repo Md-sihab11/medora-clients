@@ -27,7 +27,7 @@ const navigation = [
   { label: "Home", href: "/", icon: Home },
   { label: "Find Specialists", href: "/doctors", icon: Stethoscope },
   { label: "Clinics & Departments", href: "/clinics", icon: Hospital },
-  { label: "How It Works", href: "/how-it-works", icon: ClipboardList },
+  { label: "How It Works", href: "/#how-it-works", icon: ClipboardList },
   { label: "AI Health Assistant", href: "/ai-assistant", icon: MessageCircleHeart },
 ];
 
@@ -108,8 +108,10 @@ export function SiteHeader() {
     router.replace("/");
   };
 
-  const isActive = (href: string) =>
-    pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
+  const isActive = (href: string) => {
+    if (href.includes("#")) return false;
+    return pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
+  };
 
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-[#07574d]/95 text-white shadow-lg shadow-emerald-950/10 backdrop-blur-xl">

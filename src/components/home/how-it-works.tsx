@@ -35,7 +35,7 @@ const STEPS = [
 
 export function HowItWorks() {
   return (
-    <section id="how-it-works" className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20">
+    <section id="how-it-works" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-16 sm:px-8 sm:py-20">
       <div className="flex flex-col gap-3 text-center">
         <span className="inline-flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-primary">
           <span className="h-px w-6 bg-primary/50" aria-hidden="true" />
