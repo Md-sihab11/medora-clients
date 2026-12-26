@@ -12,7 +12,7 @@ const quickLinks = [
   { label: "Find Specialists", href: "/doctors" },
   { label: "Departments", href: "/departments" },
   { label: "Clinics", href: "/clinics" },
-  { label: "How It Works", href: "/how-it-works" },
+  { label: "How It Works", href: "/#how-it-works" },
   { label: "AI Health Assistant", href: "/ai-assistant" },
 ];
 
