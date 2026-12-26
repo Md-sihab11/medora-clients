@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CopyrightYear } from "@/components/layout/copyright-year";
 import {
   ShieldAlert,
   Stethoscope,
@@ -54,8 +55,7 @@ const socialLinks = [
   },
 ];
 
-export async function SiteFooter() {
-  const year = new Date().getFullYear();
+export function SiteFooter() {
 
   return (
     <footer className="border-t border-white/10 bg-[#07574d] text-emerald-50">
@@ -187,7 +187,7 @@ export async function SiteFooter() {
             </nav>
           </div>
           <p className="text-xs font-medium text-emerald-100/60">
-            © {year} Medora. All rights reserved.
+            © <CopyrightYear /> Medora. All rights reserved.
           </p>
           <p className="text-center text-xs text-emerald-100/50 sm:text-right">
             Medora healthcare platform · Secure checkout powered by Stripe
