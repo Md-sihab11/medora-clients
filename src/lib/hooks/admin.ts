@@ -80,6 +80,7 @@ export function useAdminAppointments(filters: {
     queryKey: adminKeys.appointments(filters),
     queryFn: () => apiList<AdminAppointment>(`/api/admin/appointments?${params.toString()}`),
     refetchInterval: 10_000,
+    refetchInterval: 10_000,
   });
 }
 
