@@ -74,7 +74,7 @@ export default function PatientPaymentsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Payments" description="Payment confirmation and appointment approval are shown separately. Paid bookings remain pending admin review." />
+      <PageHeader title="Payments" description="Track Stripe-confirmed payments, resume an open checkout and download payment receipts." />
       {appointmentsQuery.isLoading ? <p className="rounded-xl border border-border p-8 text-center text-sm text-muted-foreground">Loading your appointments…</p>
       : appointmentsQuery.isError ? <p className="rounded-xl border border-destructive/30 p-8 text-center text-sm text-destructive">{appointmentsQuery.error.message}</p>
       : (
@@ -88,7 +88,7 @@ export default function PatientPaymentsPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Appointment</TableHead><TableHead>Doctor</TableHead><TableHead>Department</TableHead><TableHead>Appointment time</TableHead><TableHead>Amount</TableHead><TableHead>Payment status</TableHead><TableHead>Appointment decision</TableHead><TableHead>Action</TableHead>
+                    <TableHead>Appointment</TableHead><TableHead>Doctor</TableHead><TableHead>Department</TableHead><TableHead>Appointment time</TableHead><TableHead>Amount</TableHead><TableHead>Payment status</TableHead><TableHead>Appointment status</TableHead><TableHead>Action</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -120,22 +120,24 @@ export default function PatientPaymentsPage() {
                           </div>
                         </TableCell>
                         <TableCell>
-                          {appointment.status === "BOOKED" && status === "PAID" ? (
-                            <StatusBadge status="PENDING_REVIEW" label="Pending admin decision" />
-                          ) : appointment.status === "BOOKED" ? (
-                            <span className="text-xs text-muted-foreground">Not submitted for review</span>
-                          ) : (
-                            <StatusBadge status={appointment.status} />
-                          )}
+                          <StatusBadge status={appointment.status} />
                         </TableCell>
                         <TableCell>
                           {status === "PAID" ? (
                             <Button size="sm" variant="outline" onClick={() => void handleDownloadReceipt(appointment.id)} disabled={receiptLoading !== null}>
                               <Download /> {receiptLoading === appointment.id ? "Preparing…" : "Download receipt"}
                             </Button>
+                          ) : status === "PENDING" && detail?.payment?.checkoutUrl ? (
+                            <Button size="sm" variant="outline" onClick={() => window.location.assign(detail!.payment!.checkoutUrl!)}>
+                              Resume checkout
+                            </Button>
+                          ) : status === "PENDING" && detail?.payment && !detail.payment.transactionId ? (
+                            <Button size="sm" onClick={() => checkout.mutate(appointment.id, { onError: (error) => toast.error(error.message) })} disabled={checkout.isPending}>
+                              {checkout.isPending ? "Opening…" : "Resume payment"}
+                            </Button>
                           ) : canPay ? (
                             <Button size="sm" onClick={() => checkout.mutate(appointment.id, { onError: (error) => toast.error(error.message) })} disabled={checkout.isPending}>Pay now</Button>
-                          ) : <span className="text-xs text-muted-foreground">{status === "PENDING" ? "Payment pending" : "No action"}</span>}
+                          ) : <span className="text-xs text-muted-foreground">{status === "PENDING" ? "Awaiting Stripe confirmation" : "No action"}</span>}
                         </TableCell>
                       </TableRow>
                     );

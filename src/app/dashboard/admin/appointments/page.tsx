@@ -49,7 +49,7 @@ export default function AdminAppointmentsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Platform appointments" description="Review appointment requests separately from payment confirmation. A paid booking stays pending admin decision until it is reviewed." />
+      <PageHeader title="Platform appointments" description="Review booked appointments and monitor attendance and consultation progress. Payment confirmation is tracked separately." />
       <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm sm:flex-row sm:items-end">
         <div className="flex flex-col gap-1.5">
           <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Status</label>
@@ -92,14 +92,7 @@ export default function AdminAppointmentsPage() {
                   <TableCell className="text-sm text-muted-foreground">{formatDate(apt.startAt)}</TableCell>
                   <TableCell><StatusBadge status={apt.paymentStatus} label={apt.paymentStatus === "PAID" ? "Payment confirmed" : undefined} /></TableCell>
                   <TableCell>
-                    <StatusBadge
-                      status={apt.status}
-                      label={
-                        apt.status === "BOOKED" && apt.paymentStatus === "PAID"
-                          ? "Pending admin decision"
-                          : undefined
-                      }
-                    />
+                    <StatusBadge status={apt.status} />
                   </TableCell>
                 </TableRow>;
               })}

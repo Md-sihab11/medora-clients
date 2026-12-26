@@ -144,6 +144,7 @@ export type AppointmentPaymentStatus = {
   payment: {
     paymentId: string;
     transactionId: string | null;
+    checkoutUrl?: string | null;
     amount: number;
     currency: string;
     paidAt: string | null;
