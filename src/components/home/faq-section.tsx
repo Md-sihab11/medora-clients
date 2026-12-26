@@ -54,11 +54,11 @@ export function FaqSection() {
         </p>
       </div>
 
-      <div className="mx-auto mt-10 grid max-w-5xl items-start gap-3 md:grid-cols-2">
+      <div className="mx-auto mt-10 flex max-w-3xl flex-col items-stretch gap-3">
         {FAQS.map((item, index) => (
           <details
             key={item.question}
-            className="group h-fit self-start rounded-2xl border border-border bg-card p-5 shadow-sm transition hover:border-primary/25 hover:shadow-md"
+            className="group w-full self-start rounded-2xl border border-border bg-card p-5 shadow-sm transition hover:border-primary/25 hover:shadow-md"
             open={index === 0}
           >
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-left text-sm font-bold text-foreground marker:hidden [&::-webkit-details-marker]:hidden">
